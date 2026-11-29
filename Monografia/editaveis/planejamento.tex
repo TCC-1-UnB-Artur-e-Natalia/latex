@@ -8,8 +8,6 @@
 
 De acordo com o levantamento bibliográfico (Capítulo~\ref{cap:revisao}), o RAG tem sido utilizado para elaborar histórias de usuário e critérios de aceitação \cite{rawson2025, rawson2025framework, rotar2025}. Entretanto, observou-se que poucos estudos comparam a geração com e sem RAG, como o de \citeonline{wang2025}, cujos critérios seguem a estrutura \textit{Dado-Quando-Então}, que os autores chamam de \textit{Gherkin}.
 
-\todo[inline, color=pink]{Olhem com cuidado em todo o documento para garantir que a tradução da questão do inglês para o português esteja correta em relação ao formato Dado-Quando-Então.}
-
 
 Sendo assim, o objetivo deste trabalho é testar de forma empírica se existe diferença estatisticamente significativa entre a acurácia dos critérios de aceitação em formato Gherkin gerados com e sem RAG.
 
@@ -23,26 +21,19 @@ Portanto, a questão principal tem duas frentes. A revisão estruturada da liter
     \item \textbf{Questão Específica}: 
     Existe diferença entre a acurácia dos critérios de aceitação em formato Gherkin gerados com \textit{RAG} e aqueles gerados sem RAG?
 
-    Para medir a acurácia, os critérios de aceitação do gabarito serão divididos em unidades menores, chamadas \textit{objetivos de teste atômicos}, cada uma delas com o seu próprio resultado que pode ser verificado.
+    A acurácia é medida em relação a um gabarito: os critérios de aceitação de referência de cada história de usuário, escritos e validados nos próprios projetos usados como amostra (Seção~\ref{sec:contexto}). Como um critério pode verificar mais de uma condição, cada critério do gabarito é dividido em \textit{objetivos de teste atômicos}, isto é, condições que podem ser verificadas isoladamente, cada uma com um único resultado esperado do sistema, como uma mensagem exibida ou um registro salvo \cite{wang2025}. A forma de obter esses objetivos, os juízes que avaliam a cobertura de cada um e os níveis de cobertura são detalhados nas Seções~\ref{sec:contexto} e~\ref{sec:variaveis}.
     
     \begin{itemize}
-        \item \textbf{Métrica 1.1 (Acc@Hit):} Percentual de \textit{objetivos de teste atômicos} de cada história de usuário que são parcialmente contemplados pelos critérios de aceitação gerados.  
-        \item \textbf{Métrica 1.2 (Acc@Cor):} Percentual de \textit{objetivos de teste atômicos} de cada história de usuário que são totalmente contemplados pelos critérios de aceitação gerados.
+        \item \textbf{Métrica 1.1 (Acc@Hit):} Percentual de \textit{objetivos de teste atômicos} de cada história de usuário cobertos ao menos parcialmente pelos critérios de aceitação gerados.  
+        \item \textbf{Métrica 1.2 (Acc@Cor):} Percentual de \textit{objetivos de teste atômicos} de cada história de usuário cobertos totalmente pelos critérios de aceitação gerados.
     \end{itemize}
 \end{itemize}
 
-
-\todo[inline, color=pink]{"Que gabarito?" O termo aparece aqui pela primeira vez no capítulo.}
-
-\todo[inline, color=pink]{o que são objetivos de teste atômicos?}
-
-\todo[inline, color=pink]{como assim cada uma delas com o seu próprio resultado que pode ser verificado? O que é o resultado?}
 
 \todo[inline, color=pink]{Qual é a regra de atomicidade? isso afeta o denominador das duas métricas. Quem decide, e outra pessoa chegaria à mesma divisão?}
 
 \todo[inline, color=pink]{O que é "parcialmente contemplado"? As Métricas 1.1 e 1.2 usam "parcial" e "totalmente". Cuidado com a confusão dos conceitos de cobertura parcial real com discordância entre juízes. Sugiro criarem um exemplo completo e pequeno: uma história real, o critério do gabarito, a sua divisão em objetivos, um cenário gerado e o veredito de cada juiz, em uma tabela.}
 
-\todo[inline, color=pink]{A definição de acurácia aparece na Seção 4.1.2, antes de gabarito, juízes e níveis de cobertura serem apresentados. Façam um link com as subseções  4.2.1 e 4.2.2}
 
 
 
@@ -62,6 +53,7 @@ Portanto, esses estudos serviram como base metodológica e de ponto de partida p
 \label{sec:planejamento}
 
 \subsection{Contexto}
+\label{sec:contexto}
 
 O experimento será realizado no contexto de dois projetos de aplicações web desenvolvidos com métodos ágeis na disciplina Engenharia de Produto de Software da Universidade de Brasília, em diferentes semestres: o MeasureSoftGram, desenvolvido no semestre 2026/2 \cite{measuresoftgram2026doc}, e o CAPJu, desenvolvido no semestre 2023/1 \cite{capju2023doc}. Para ambos os projetos, serão utilizados os artefatos disponíveis em seus respectivos repositórios, incluindo documentações, histórias de usuário e protótipos.
 
@@ -75,11 +67,12 @@ A escolha destes projetos é feita porque existem histórias de usuário com cri
 
 \textbf{Amostra:} 50 histórias de usuário, sendo 27 do MeasureSoftGram e 23 do CAPJu.
 
-No MeasureSoftGram, os critérios de aceitação estão descritos no formato Given-When-Then, mas não estão organizados em arquivos Gherkin. Então, esses critérios serão transcritos para a sintaxe Gherkin, mantendo o conteúdo original e fazendo apenas as adaptações estruturais necessárias. A conformidade sintática dos arquivos resultantes será verificada utilizando o framework Python Behave. Os cenários elaborados pelos modelos, tanto no tratamento com RAG quanto no tratamento sem RAG, também serão verificados, de modo que possíveis problemas de sintaxe sejam identificados separadamente da avaliação de acurácia. Esta última será feita utilizando o conteúdo dos critérios elaborados, enquanto a verificação com o Behave avaliará sua conformidade com a sintaxe Gherkin.
+No MeasureSoftGram, os critérios de aceitação estão descritos no formato Dado-Quando-Então (\textit{Given-When-Then}), mas não estão organizados em arquivos Gherkin. Então, esses critérios serão transcritos para a sintaxe Gherkin, mantendo o conteúdo original e fazendo apenas as adaptações estruturais necessárias. A conformidade sintática dos arquivos resultantes será verificada utilizando o framework Python Behave. Os cenários elaborados pelos modelos, tanto no tratamento com RAG quanto no tratamento sem RAG, também serão verificados, de modo que possíveis problemas de sintaxe sejam identificados separadamente da avaliação de acurácia. Esta última será feita utilizando o conteúdo dos critérios elaborados, enquanto a verificação com o Behave avaliará sua conformidade com a sintaxe Gherkin.
 
 Os critérios de aceitação utilizados como gabarito em cada projeto serão decompostos em objetivos de teste atômicos, seguindo a abordagem apresentada por \cite{wang2025}. Estes objetivos serão utilizados como unidades de referência para a avaliação da cobertura dos critérios elaborados. As histórias de usuário serão submetidas a prompts padronizados em dois tratamentos: com RAG e sem RAG. Para cada história, os resultados dos dois tratamentos serão avaliados em relação ao mesmo gabarito, permitindo a comparação da acurácia nas duas condições experimentais.
 
 \subsection{Variáveis do experimento}
+\label{sec:variaveis}
 
 \subsubsection*{Fator experimental}
 O experimento apresenta apenas um fator: \textbf{Uso do RAG para a geração de critérios de aceitação no Gherkin}. O fator possui dois níveis (tratamentos) relativos a duas configurações do mesmo pipeline de geração.
@@ -105,7 +98,7 @@ O tratamento aplicado é a variável independente, que se relaciona à estratég
 
 \subsubsection*{Variáveis dependentes}
 
-A variável dependente primária é a acurácia dos critérios de aceitação gerados em Gherkin, medida pela cobertura dos objetivos atômicos do gabarito por um comitê de LLMs juízes (\textit{LLM-as-a-Judge}). Para cada objetivo atômico ($T_i$) extraído do gabarito de uma história de usuário, cada juiz classifica a cobertura em \textit{Full Coverage}, \textit{Partial Coverage} ou \textit{Not Covered} \cite{wang2025}. O objetivo conta como atendido ($Hit = 1$) quando todos os juízes indicam ao menos cobertura parcial, e como correto ($Correctness = 1$) quando todos indicam cobertura total \cite{wang2025}. Com base nessa classificação, são definidas duas métricas principais de acurácia, calculadas para cada história de usuário:
+A variável dependente primária é a acurácia dos critérios de aceitação gerados em Gherkin, medida pela cobertura dos objetivos atômicos do gabarito por um comitê de LLMs juízes (\textit{LLM-as-a-Judge}). Para cada objetivo atômico ($T_i$) extraído do gabarito de uma história de usuário, cada juiz classifica a cobertura em \textit{Full Coverage}, \textit{Partial Coverage} ou \textit{Not Covered} \cite{wang2025}. A cobertura parcial indica que o objetivo é mencionado nos critérios gerados, mas não é coberto por completo \cite{wang2025}. Ela é um veredito de cada juiz e não se confunde com a discordância entre juízes, que é tratada pela regra de decisão a seguir. O objetivo conta como atendido ($Hit = 1$) quando todos os juízes indicam ao menos cobertura parcial, e como correto ($Correctness = 1$) quando todos indicam cobertura total \cite{wang2025}. Com base nessa classificação, são definidas duas métricas principais de acurácia, calculadas para cada história de usuário:
 
 \todo[inline, color=pink]{Eu fiz alguns ajustes na escrita do parágrafo acima. Verifiquem. Contudo, ainda há aquele problema do objetivo atômico do gabarito. Eu não tenho clareza sobre isso.}
 
@@ -187,9 +180,8 @@ Se a hipótese nula for rejeitada, o sinal da diferença média indicará qual d
 
 \subsubsection*{Nível de Significância e Testes Estatísticos}
 
-O nível de significância é escolhido em $\alpha = 0{,}05$ (nível de confiança de 95\%), nível adotado nos testes apresentados por \citeonline[seção~11.3.3]{wohlin2024}, para as hipóteses. Como duas hipóteses são testadas sobre as mesmas histórias de usuário (\textit{Acc@Hit} e \textit{Acc@Cor}), e o nível de significância deve ser ajustado quando há múltiplas análises \cite[seção~9.8.1]{wohlin2024}, os valores-p serão ajustados pelo método de Holm, de modo que a probabilidade de rejeitar ao menos uma hipótese nula verdadeira permaneça em $\alpha$. Se o valor-p (\textit{p-value}) ajustado, obtido a partir dos testes de hipótese, for menor que $\alpha$ ($p < 0{,}05$), então a hipótese nula que está associada será rejeitada.
+O nível de significância é escolhido em $\alpha = 0{,}05$ (nível de confiança de 95\%), nível adotado nos testes apresentados por \citeonline[seção~11.3.3]{wohlin2024}, para as hipóteses. Como duas hipóteses são testadas sobre as mesmas histórias de usuário (\textit{Acc@Hit} e \textit{Acc@Cor}), e o nível de significância deve ser ajustado quando há múltiplas análises \cite[seção~9.8.1]{wohlin2024}, os valores-p serão ajustados pelo método de Holm \cite{holm1979}, de modo que a probabilidade de rejeitar ao menos uma hipótese nula verdadeira permaneça em $\alpha$. Sem esse ajuste, com dois testes a 5\%, a chance de ao menos um falso positivo (erro do Tipo I) chegaria a quase 10\% ($1 - 0{,}95^2 \approx 0{,}098$). No método de Holm, os dois valores-p são ordenados do menor para o maior. O menor é comparado com $\alpha/2$; se a hipótese correspondente for rejeitada, o maior é comparado com $\alpha$; se não for, nenhuma das duas é rejeitada. De forma equivalente, o menor valor-p é multiplicado por 2 e o maior é mantido, desde que não fique abaixo do primeiro ajustado, e os valores-p ajustados são comparados com $\alpha$. Se o valor-p (\textit{p-value}) ajustado, obtido a partir dos testes de hipótese, for menor que $\alpha$ ($p < 0{,}05$), então a hipótese nula que está associada será rejeitada.
 
-\todo[inline, color=pink]{Bastante atenção com a explicação do ajuste de Holm.}
 
 
 \subsection{Desenho do experimento}
@@ -242,7 +234,7 @@ As descobertas no nível do objetivo atômico (\textit{point-level}) serão rela
 A experimentação possui como instrumentos de trabalho uma série de recursos em termos de \textit{software}, templates de \textit{prompt}, gabarito de referência, scripts de automação, artefatos, entre outros, para permitir a execução dos tratamentos e a coleta de dados de modo a tornar o estudo inteiramente reprodutível. A organização dos instrumentos segue a estrutura abaixo:
 
 \begin{itemize}
-    \item \textbf{Gabarito de Referência e Base de Conhecimento}: É composto por um conjunto de histórias de usuário (\textit{User Stories}) reais do projeto, com seus respectivos critérios de aceitação em formato Gherkin (\textit{ground truth}), que no caso do MeasureSoftGram são transcritos dos critérios originais descritos em \textit{Given-When-Then}. Para a avaliação, os cenários em Gherkin do gabarito serão divididos em uma lista de objetivos de teste atômicos ($T_i$), mantendo a semântica condicional (\textit{Given-When-Then}). A base de conhecimento é composta por documentos textuais e capturas de tela da interface do usuário (\textit{UI}) indexados para recuperação de domínio;
+    \item \textbf{Gabarito de Referência e Base de Conhecimento}: É composto por um conjunto de histórias de usuário (\textit{User Stories}) reais do projeto, com seus respectivos critérios de aceitação em formato Gherkin (\textit{ground truth}), que no caso do MeasureSoftGram são transcritos dos critérios originais descritos em Dado-Quando-Então. Para a avaliação, os cenários em Gherkin do gabarito serão divididos em uma lista de objetivos de teste atômicos ($T_i$), mantendo a semântica condicional (Dado-Quando-Então). A base de conhecimento é composta por documentos textuais e capturas de tela da interface do usuário (\textit{UI}) indexados para recuperação de domínio;
     
     \item \textbf{Ferramentas de Software e Modelos}: Uma infraestrutura construída na linguagem Python (versão 3.12) para gerenciar o pipeline. Para a geração, usa-se a API da LLM geradora (Gemini, versão [preencher: versão],\todo[color=yellow, size=\tiny]{preencher} com dados coletados em [preencher: mês/ano]), \todo[color=yellow, size=\tiny]{preencher} que aceita texto e imagem. Para a avaliação (\textit{LLM-as-a-Judge}), usa-se as APIs dos três modelos que compõem o comitê de juízes (ChatGPT, DeepSeek e Gemini) \cite{wang2025};
 
@@ -280,8 +272,8 @@ O método de utilização dos instrumentos é o plano de execução passo a pass
 
     \item \textbf{Transformação do Gabarito em Gherkin}:
     \begin{itemize}
-        \item Conversão dos critérios de aceitação do MeasureSoftGram (dados em \textit{Given-When-Then}) para a linguagem Gherkin, sem alterar o conteúdo e fazendo com que os arquivos gerados tenham a linguagem do \textit{Behave};
-        \item Separação manual/organizada dos critérios de aceitação do gabarito de cada história de usuário em uma lista de objetivos de teste menores ($T_i$), mantendo a regra de negócio intacta (\textit{Given-When-Then});
+        \item Conversão dos critérios de aceitação do MeasureSoftGram (dados em Dado-Quando-Então) para a linguagem Gherkin, sem alterar o conteúdo e fazendo com que os arquivos gerados tenham a linguagem do \textit{Behave};
+        \item Separação manual/organizada dos critérios de aceitação do gabarito de cada história de usuário em uma lista de objetivos de teste menores ($T_i$), mantendo a regra de negócio intacta (Dado-Quando-Então);
         \item Salvamento dos objetivos menores em banco de dados organizado para usar na hora de avaliar.
     \end{itemize}
 
@@ -320,10 +312,6 @@ O método de utilização dos instrumentos é o plano de execução passo a pass
 \end{enumerate}
 
 
-\todo[inline, color=pink]{Vocês vão testar duas hipóteses sobre as mesmas histórias de usuário, uma para o Acc@Hit e outra para o Acc@Cor. Isso aumenta a chance de um falso positivo, ou seja, de encontrar uma diferença entre ``com RAG'' e ``sem RAG'' que não existe: com dois testes a 5\%, essa chance chega a quase 10\%. Por isso, eu ajustei o texto da subseção ``Nível de Significância e Testes Estatísticos'' para explicar que o ajuste de Holm será aplicado. Confiram no restante do documento: 1) o item 7 do procedimento; 2) se a Validade de conclusão e a Instrumentação também citam o Holm. Isso precisa estar consistente em todo o documento.} 
-
-\todo[inline, color=pink]{o item 7 do procedimento de aplicação dos instrumentos foi alterado em funcao das correcoes que eu apliquei na subseção ``Nível de Significância e Testes Estatísticos''. Confiram se está consistente com o restante do documento e compreendam o que foi feito.}
-
 \todo[inline, color=pink]{Estudem os conceitos de erro tipo-I e tipo-II em experimentos estatísticos. Vocês precisam entender e explicar caso a banca pergunte}
 
 \subsection{Validade do experimento}
@@ -351,13 +339,15 @@ A validade de construto examina se as métricas escolhidas representam adequadam
     \item \textbf{Ameaça}: Parte do gabarito é transcrita pelos autores (alguns dos critérios do MeasureSoftGram, precisam ser convertidos para a sintaxe Gherkin), e parte foi escrita por outras pessoas (os cenários do CAPJu). A diferença de autoria e de estilo pode introduzir vieses de redação ou omissões.
 
     \item \textbf{Mitigação}: A transformação mantém o conteúdo original dos critérios, somente as adaptações estruturais necessárias são feitas, e a conformidade sintática é verificada com o \textit{Behave}.
+
+    \item \textbf{Ameaça}: A fidelidade da transcrição dos critérios do MeasureSoftGram para Gherkin não pode ser verificada automaticamente, pois o \textit{Behave} confere apenas a sintaxe, e não se o conteúdo original foi preservado.
+
+    \item \textbf{Mitigação}: Cada critério transcrito é conferido com o original pelo outro autor, e os critérios originais e transcritos são mantidos lado a lado no repositório de artefatos, para permitir a auditoria. Ainda assim, a conferência depende de julgamento humano, e esta ameaça é assumida.
     
     \item \textbf{Ameaça}: Conflito de interesse. O orientador deste trabalho é autor do MeasureSoftGram, um dos dois projetos da amostra, que é desenvolvido na disciplina que ele ministra. Essa proximidade pode ter influenciado a escolha do projeto e, em tese, a redação ou a seleção dos critérios de aceitação usados como gabarito.
 
     \item \textbf{Mitigação}: O conflito é declarado aqui, para que o leitor possa considerá-lo na interpretação dos resultados. Os dois tratamentos são comparados com o mesmo gabarito, de modo que um eventual viés na redação dos critérios afeta igualmente as gerações Com RAG e Sem RAG e compromete mais o nível absoluto de acurácia do que a diferença pareada. A geração e o julgamento são automatizados, com as mesmas regras nos dois projetos, e os \textit{scripts}, os \textit{templates} de \textit{prompt} e os dados serão disponibilizados publicamente para permitir a auditoria. 
 \end{itemize}
-
-\todo[inline, color=pink]{Como saber se o conteúdo original dos critérios foi preservado na conversão? Sugiro declarar a fidelidade da transcrição como ameaça à validade assumida.}
 
 \subsubsection*{Validade interna}
 
@@ -386,7 +376,7 @@ A validade de conclusão refere-se à relação estatística entre a variável i
 \begin{itemize}
     \item \textbf{Ameaça}: Perigo de perda de poder estatístico (\textit{statistical power}) ou de infringimento dos pressupostos distributivos devido à restrição do tamanho amostral em 50 histórias de usuário ($N = 50$), o que poderia causar erros de Tipo I (falsos positivos) ou Tipo II (falsos negativos).
 
-    \item \textbf{Mitigação}: O desenho de comparação pareada é o principal atenuante, pois cada uma das 50 histórias de usuário é submetida aos dois tratamentos (\textbf{Sem RAG} e \textbf{Com RAG}), gerando 50 pares de comparação direta (100 execuções de geração no total) e eliminando a variabilidade intrínseca a cada história. A inferência é realizada ao nível da história, uma vez que os objetivos atômicos de uma mesma história não são observações independentes. Para testar a normalidade das diferenças pareadas, utiliza-se o \textbf{teste de Shapiro-Wilk}, adequado para amostras de pequeno a médio porte. Se a normalidade for negada, utiliza-se o teste de Wilcoxon; caso contrário, o teste $t$ pareado, sob o nível de significância de $\alpha = 0{,}05$, acompanhados pelo cálculo do tamanho do efeito (\textit{effect size}, através de $r$ de Rosenthal para o teste de Wilcoxon e $d$ de Cohen para o teste $t$ pareado) para medir a importância prática das diferenças observadas.
+    \item \textbf{Mitigação}: O desenho de comparação pareada é o principal atenuante, pois cada uma das 50 histórias de usuário é submetida aos dois tratamentos (\textbf{Sem RAG} e \textbf{Com RAG}), gerando 50 pares de comparação direta (100 execuções de geração no total) e eliminando a variabilidade intrínseca a cada história. A inferência é realizada ao nível da história, uma vez que os objetivos atômicos de uma mesma história não são observações independentes. Para testar a normalidade das diferenças pareadas, utiliza-se o \textbf{teste de Shapiro-Wilk}, adequado para amostras de pequeno a médio porte. Se a normalidade for negada, utiliza-se o teste de Wilcoxon; caso contrário, o teste $t$ pareado, sob o nível de significância de $\alpha = 0{,}05$, com os valores-p das duas hipóteses ajustados pelo método de Holm para controlar o erro do Tipo I, acompanhados pelo cálculo do tamanho do efeito (\textit{effect size}, através de $r$ de Rosenthal para o teste de Wilcoxon e $d$ de Cohen para o teste $t$ pareado) para medir a importância prática das diferenças observadas.
 \end{itemize}
 
 \subsection{Análise complementar}
