@@ -30,10 +30,6 @@ Portanto, a questão principal tem duas frentes. A revisão estruturada da liter
 \end{itemize}
 
 
-\todo[inline, color=pink]{Qual é a regra de atomicidade? isso afeta o denominador das duas métricas. Quem decide, e outra pessoa chegaria à mesma divisão?}
-
-\todo[inline, color=pink]{O que é "parcialmente contemplado"? As Métricas 1.1 e 1.2 usam "parcial" e "totalmente". Cuidado com a confusão dos conceitos de cobertura parcial real com discordância entre juízes. Sugiro criarem um exemplo completo e pequeno: uma história real, o critério do gabarito, a sua divisão em objetivos, um cenário gerado e o veredito de cada juiz, em uma tabela.}
-
 
 
 
@@ -69,7 +65,7 @@ A escolha destes projetos é feita porque existem histórias de usuário com CA 
 
 No MeasureSoftGram, os CA estão descritos no formato Dado-Quando-Então (\textit{Given-When-Then}), mas não estão organizados em arquivos \textit{Gherkin}. Então, esses critérios serão transcritos para a sintaxe \textit{Gherkin}, mantendo o conteúdo original e fazendo apenas as adaptações estruturais necessárias. A conformidade sintática dos arquivos resultantes será verificada utilizando o \textit{framework} Python Behave. Os cenários elaborados pelos modelos, tanto no tratamento com RAG quanto no tratamento sem RAG, também serão verificados, de modo que possíveis problemas de sintaxe sejam identificados separadamente da avaliação de acurácia. Esta última será feita utilizando o conteúdo dos critérios elaborados, enquanto a verificação com o Behave avaliará sua conformidade com a sintaxe \textit{Gherkin}.
 
-Os CA utilizados como gabarito em cada projeto serão decompostos em objetivos de teste atômicos, seguindo a abordagem apresentada por \citeonline{wang2025}. Estes objetivos serão utilizados como unidades de referência para a avaliação da cobertura dos critérios elaborados. As histórias de usuário serão submetidas a \textit{prompts} padronizados em dois tratamentos: com RAG e sem RAG. Para cada história, os resultados dos dois tratamentos serão avaliados em relação ao mesmo gabarito, permitindo a comparação da acurácia nas duas condições experimentais.
+Os CA utilizados como gabarito em cada projeto serão decompostos em objetivos de teste atômicos, seguindo a abordagem apresentada por \citeonline{wang2025}. Como os autores não descrevem uma regra para essa divisão, adota-se a seguinte: cada resultado esperado de um cenário, isto é, cada passo Então e cada passo E que o complementa, corresponde a um objetivo, acompanhado do contexto (Dado) e da ação (Quando) de que depende. Os passos Dado e Quando não formam objetivos próprios. A regra segue a orientação usada no \textit{prompt} de \citeonline{wang2025}, que pede resultados atômicos na parte Então, e torna a divisão mecânica, o que reduz a dependência de quem a faz. Para verificar se outra pessoa chegaria à mesma divisão, os dois autores dividirão, de forma independente, uma amostra de 10 histórias de usuário (5 de cada projeto) e relatarão a concordância, isto é, a proporção de objetivos presentes nas duas divisões em relação ao total de objetivos distintos. As divergências serão resolvidas por consenso e, se necessário, a regra será ajustada antes de prosseguir. Em seguida, um autor dividirá as demais histórias, e o outro revisará a divisão. Estes objetivos serão utilizados como unidades de referência para a avaliação da cobertura dos critérios elaborados. As histórias de usuário serão submetidas a \textit{prompts} padronizados em dois tratamentos: com RAG e sem RAG. Para cada história, os resultados dos dois tratamentos serão avaliados em relação ao mesmo gabarito, permitindo a comparação da acurácia nas duas condições experimentais.
 
 \subsection{Variáveis do experimento}
 \label{sec:variaveis}
@@ -84,11 +80,9 @@ O experimento apresenta apenas um fator: \textbf{Uso do RAG para a geração de 
 
 O \textit{pipeline} será de implementação própria, baseado na arquitetura RAGcceptance~M2RE \cite{wang2025}, e será segmentado em duas partes: recuperação e geração. O \textit{prompt} será elaborado a partir da técnica de \textit{prompting} que apresentou melhor desempenho em \citeonline{wang2025} (a estrutura \textit{Urial}), que consiste em um \textit{template} fixo com campos para a história de usuário e para o contexto do projeto.
 
-A parte da recuperação apresentará dois módulos: a recuperação textual (T-RAG), que irá fornecer os cinco trechos mais relevantes da documentação por ICRALM, e a recuperação visual (V-RAG), que irá extrair as capturas de tela da interface ligadas por DSE \cite{wang2025}. No tratamento com RAG, o campo de contexto do \textit{template} será preenchido com as informações e com as imagens recuperadas. No tratamento sem RAG, este campo ficará vazio, enquanto os outros elementos do \textit{template} não serão alterados.
+A parte da recuperação apresentará dois módulos: a recuperação textual (T-RAG) e a recuperação visual (V-RAG) \cite{wang2025}. Na recuperação textual, a documentação é dividida em parágrafos, e um modelo de linguagem menor, o Llama-3.2-3B-Instruct, dá a cada parágrafo uma nota pela probabilidade de gerar a história de usuário (título e descrição) a partir dele, conforme o método ICRALM \cite{ram2023}. Os cinco parágrafos com as maiores notas são selecionados. Na recuperação visual, as capturas de tela da interface são codificadas pelo DSE (modelo \texttt{Tevatron/dse-phi3-docmatix-v2}), e as cinco mais próximas da história, pela similaridade de cosseno, são selecionadas \cite{wang2025}. No tratamento com RAG, o campo de contexto do \textit{template} será preenchido com as informações e com as imagens recuperadas. No tratamento sem RAG, este campo ficará vazio, enquanto os outros elementos do \textit{template} não serão alterados.
 
-Os dois tratamentos irão utilizar o mesmo modelo de linguagem para a geração (Gemini, versão [preencher: versão]),\todo[color=yellow, size=\tiny]{preencher} o mesmo modelo de \textit{prompt} e os mesmos parâmetros de geração, com temperatura zero. Dessa forma, a única diferença entre os tratamentos será o conteúdo do campo de contexto.
-
-\todo[color=yellow, size=\tiny]{preencher}
+Os dois tratamentos irão utilizar o mesmo modelo de linguagem para a geração, o Gemini 3.8 Flash (identificador \texttt{gemini-3.8-flash}), da mesma família do gerador com melhor desempenho em \citeonline{wang2025}, o Gemini 2 Flash, o mesmo modelo de \textit{prompt} e os mesmos parâmetros de geração. Como o tratamento com RAG envia imagens ao gerador, a aceitação de imagens pelo modelo será confirmada antes da coleta; se não for aceita, será usado o modelo multimodal estável mais próximo da mesma família. O modelo ignora parâmetros de amostragem, como a temperatura, de modo que a configuração de raciocínio padrão é mantida e registrada, e a variação entre execuções é tratada como ameaça à validade interna (Seção~\ref{sec:validade}). O gerador não integra o comitê de juízes, o que evita que um juiz avalie texto gerado por ele mesmo. Dessa forma, a única diferença entre os tratamentos será o conteúdo do campo de contexto.
 
 O tratamento sem RAG será idêntico à variação sem RAG de \citeonline{wang2025}, em que o \textit{template} é mantido, mas o contexto recuperado é removido.
 
@@ -100,12 +94,33 @@ O tratamento aplicado é a variável independente, que se relaciona à estratég
 
 A variável dependente primária é a acurácia dos CA gerados em \textit{Gherkin}, medida pela cobertura dos objetivos atômicos do gabarito por um comitê de LLMs juízes, no paradigma LLM como juiz (Seção~\ref{sec:ref-avaliacao}). Para cada objetivo atômico ($T_i$) extraído do gabarito de uma história de usuário, cada juiz classifica a cobertura em total (\textit{Full Coverage}), parcial (\textit{Partial Coverage}) ou nenhuma (\textit{Not Covered}) \cite{wang2025}. A cobertura parcial indica que o objetivo é mencionado nos critérios gerados, mas não é coberto por completo \cite{wang2025}. Ela é um veredito de cada juiz e não se confunde com a discordância entre juízes, que é tratada pela regra de decisão a seguir. O objetivo conta como atendido ($Hit = 1$) quando todos os juízes indicam ao menos cobertura parcial, e como correto ($Correctness = 1$) quando todos indicam cobertura total \cite{wang2025}. Com base nessa classificação, são definidas duas métricas principais de acurácia, calculadas para cada história de usuário:
 
-\todo[inline, color=pink]{Eu fiz alguns ajustes na escrita do parágrafo acima. Verifiquem. Contudo, ainda há aquele problema do objetivo atômico do gabarito. Eu não tenho clareza sobre isso.}
-
 \begin{itemize} 
     \item \textbf{Taxa de Cobertura de Atendimento (Acc@Hit)}: percentual de objetivos atômicos da história de usuário que atingiram pelo menos cobertura parcial ($Hit = 1$); 
     \item \textbf{Taxa de Cobertura de Exatidão (Acc@Cor)}: percentual de objetivos atômicos da história de usuário que atingiram cobertura total ($Correctness = 1$). 
 \end{itemize} 
+
+A Tabela~\ref{tab:exemplo-objetivos} ilustra a divisão em objetivos e o cálculo das duas métricas para uma história de usuário do CAPJu. O cenário gerado e os vereditos dos juízes são ilustrativos, pois a geração será feita na segunda etapa do trabalho.
+
+\begin{table}[H]
+  \centering
+  \caption{Exemplo de divisão em objetivos de teste atômicos e de cálculo do Acc@Hit e do Acc@Cor}
+  \label{tab:exemplo-objetivos}
+  \small
+  \begin{tabular}{|>{\raggedright\arraybackslash}p{0.24\textwidth}|>{\raggedright\arraybackslash}p{0.66\textwidth}|}
+    \hline
+    \textbf{Etapa} & \textbf{Conteúdo} \\ \hline
+    História de usuário (US41 do CAPJu) & Como estagiário, servidor, diretor, juiz ou administrador, desejo adicionar uma observação sobre o avanço em cada etapa do processo, para ver detalhes e informações específicas sobre o avanço de um processo. \\ \hline
+    Critério do gabarito (resumido) & \texttt{Given} o usuário autenticado na visualização de um processo; \texttt{When} ele clica em ``Adicionar observação'', preenche a observação e clica em ``Salvar''; \texttt{Then} a notificação de sucesso ``Sua observação foi adicionada'' é exibida; \texttt{And} a prévia da observação aparece no fluxograma. \\ \hline
+    Objetivos de teste atômicos & $T_1$: a notificação ``Sua observação foi adicionada'' é exibida. $T_2$: a prévia da observação aparece no fluxograma. O contexto dos dois é o mesmo: usuário autenticado na visualização do processo (Dado), que adiciona e salva uma observação (Quando). \\ \hline
+    Cenário gerado (ilustrativo) & \texttt{Then a success message is displayed}\newline \texttt{And the observation appears in the process} \\ \hline
+    Vereditos dos três juízes (ilustrativos) & $T_1$: total, total e total, logo $Hit = 1$ e $Correctness = 1$. $T_2$: parcial, parcial e nenhuma, logo $Hit = 0$ e $Correctness = 0$. \\ \hline
+    Resultado da história & Acc@Hit $= 1/2 = 50\%$ e Acc@Cor $= 1/2 = 50\%$. \\ \hline
+  \end{tabular}
+  \fonte{Autores, com a história de usuário e o cenário do CAPJu \cite{capju2023doc,capju2026cenarios}}
+\end{table}
+
+No exemplo, o cenário gerado cobre totalmente $T_1$. Em $T_2$, dois juízes indicam cobertura parcial, porque o cenário menciona a observação, mas não o fluxograma, e um indica nenhuma cobertura. Como a regra exige que todos indiquem ao menos cobertura parcial, $T_2$ não conta para o Acc@Hit. Se os três tivessem indicado cobertura parcial, $T_2$ contaria para o Acc@Hit, mas não para o Acc@Cor. Assim, a cobertura parcial é o veredito de cada juiz sobre um objetivo, e a discordância entre os juízes é resolvida pela regra de decisão.
+
 Com base nestas métricas, serão obtidas as seguintes estatísticas por tratamento: 
 \begin{itemize} 
     \item \textbf{Média} e \textbf{mediana} das taxas de cobertura (Acc@Hit e Acc@Cor) para cada história de usuário; 
@@ -121,13 +136,13 @@ Estas variáveis são:
 
 
 \begin{itemize}
-    \item \textbf{Modelo de LLM gerador e versão}: o mesmo modelo de linguagem gerador (por exemplo, Gemini) é empregado para as duas configurações de uma história de usuário.
-    \item \textbf{Parâmetros de geração}: os hiperparâmetros de inferência são fixados em ambos os tratamentos. Mais precisamente, a temperatura é igual a zero ($temperatura = 0$). Com isso, a aleatoriedade e variabilidade das respostas são reduzidas, aumentando a reprodutibilidade dos resultados (mesmo não garantindo que as saídas serão as mesmas entre as execuções).
+    \item \textbf{LLM gerador e versão}: o mesmo modelo, o Gemini 3.8 Flash (identificador \texttt{gemini-3.8-flash}), é empregado nas duas configurações de cada história de usuário.
+    \item \textbf{Parâmetros de geração}: o gerador e os juízes são usados com a configuração de raciocínio padrão de cada modelo, registrada e mantida igual nos dois tratamentos. \citeonline{wang2025} fixaram a temperatura em 0 e o $top\_p$ em 0,1 nos juízes, mas isso não é reproduzido aqui, porque os modelos atuais ignoram ou rejeitam esses parâmetros. Com isso, as saídas podem variar entre execuções.
     \item \textbf{Estrutura do \textit{template} de prompt}: a mesma estrutura de \textit{prompt} padronizada (adaptada da técnica \textit{Urial}) é utilizada. O papel da IA, as instruções do formato \textit{Gherkin} e o espaço para a história de usuário são idênticos.
     \item \textbf{Corpus da base de conhecimento}: a mesma base de documentos textuais e visuais do projeto é usada para indexação e busca.
-    \item \textbf{Quantidade de trechos recuperados}: cinco trechos da documentação e telas são retornados pelo módulo de recuperação no tratamento com RAG.
+    \item \textbf{Quantidade de trechos recuperados}: cinco parágrafos da documentação (T-RAG) e cinco capturas de tela (V-RAG) são retornados pelo módulo de recuperação no tratamento com RAG.
     \item \textbf{Comitê de juízes e avaliação}: o mesmo comitê de modelos de linguagem
-    (ChatGPT, DeepSeek e Gemini) é empregado em ambos os tratamentos. Todos os
+    (Claude Haiku 5.5, GPT-6 Luna e DeepSeek Flash) é empregado em ambos os tratamentos. Todos os
     membros são submetidos ao mesmo algoritmo de julgamento ponto a ponto e à
     mesma regra de decisão (concordância de todos os juízes) ao classificar as
     saídas dos dois tratamentos.
@@ -219,9 +234,9 @@ A Tabela~\ref{tab:pareado-exemplo} dá um exemplo de ordem aleatória de execuç
 
 \subsection{Teste de normalidade}
 
-Antes da comparação estatística entre os tratamentos (sem RAG e com RAG) ser feita, o pressuposto de normalidade das diferenças pareadas entre os tratamentos ($d_j^{\mathrm{Hit}}$ e $d_j^{\mathrm{Cor}}$), calculadas para cada história de usuário, será verificado por meio do teste de Shapiro-Wilk, um dos testes de normalidade indicados por \citeonline[seção~11.4]{wohlin2024}. Esse teste é escolhido por ser um dos testes de normalidade com maior poder estatístico para amostras de tamanho pequeno a médio, como as 50 diferenças pareadas deste estudo.
+Antes da comparação estatística entre os tratamentos (sem RAG e com RAG) ser feita, o pressuposto de normalidade das diferenças pareadas entre os tratamentos ($d_j^{\mathrm{Hit}}$ e $d_j^{\mathrm{Cor}}$), calculadas para cada história de usuário, será verificado por meio do teste de Shapiro-Wilk, um dos testes de normalidade indicados por \citeonline[seção~11.4]{wohlin2024}.
 
-Testes paramétricos, como o teste $t$, pressupõem em geral que os dados sigam uma distribuição normal, enquanto os não paramétricos fazem pressupostos mais gerais e podem substituí-los \cite[seção~11.3.2]{wohlin2024}. No caso de rejeição da hipótese de normalidade ($p < 0{,}05$), o estudo seguirá a abordagem de testes não paramétricos para amostras pareadas, utilizando o \textbf{teste de postos sinalizados de Wilcoxon} (\textit{Wilcoxon signed-rank test}), com a medida do tamanho do efeito (\textit{effect size}) pelo $r$ de Rosenthal. No caso contrário, será empregado o \textbf{teste $t$ pareado}, com o $d$ de Cohen.
+Testes paramétricos, como o teste $t$, pressupõem em geral que os dados sigam uma distribuição normal, enquanto os não paramétricos fazem pressupostos mais gerais e podem substituí-los \cite[seção~11.3.2]{wohlin2024}. No caso de rejeição da hipótese de normalidade ($p < 0{,}05$), o estudo seguirá a abordagem de testes não paramétricos para amostras pareadas, utilizando o \textbf{teste de postos sinalizados de Wilcoxon} (\textit{Wilcoxon signed-rank test}), com a medida do tamanho do efeito (\textit{effect size}) pelo $r$ de Rosenthal\todo[color=yellow, size=\tiny]{fonte: Fritz et al. (2012)}. O tamanho do efeito é relatado porque uma diferença pode ser estatisticamente significativa e, ainda assim, pequena demais para ter importância prática \cite[seção~3.4.1]{wohlin2024}. No caso contrário, será empregado o \textbf{teste $t$ pareado}, com o $d$ de Cohen.
 
 \subsection{Teste de hipóteses}
 
@@ -236,11 +251,11 @@ A experimentação possui como instrumentos de trabalho uma série de recursos e
 \begin{itemize}
     \item \textbf{Gabarito de Referência e Base de Conhecimento}: É composto por um conjunto de histórias de usuário (\textit{User Stories}) reais do projeto, com seus respectivos CA em formato \textit{Gherkin} (\textit{ground truth}), que no caso do MeasureSoftGram são transcritos dos critérios originais descritos em Dado-Quando-Então. Para a avaliação, os cenários em \textit{Gherkin} do gabarito serão divididos em uma lista de objetivos de teste atômicos ($T_i$), mantendo a semântica condicional (Dado-Quando-Então). A base de conhecimento é composta por documentos textuais e capturas de tela da interface do usuário (UI) indexados para recuperação de domínio;
     
-    \item \textbf{Ferramentas de Software e Modelos}: Uma infraestrutura construída na linguagem Python (versão 3.12) para gerenciar o \textit{pipeline}. Para a geração, usa-se a interface de programação (API) do LLM gerador (Gemini, versão [preencher: versão],\todo[color=yellow, size=\tiny]{preencher} com dados coletados em [preencher: mês/ano]), \todo[color=yellow, size=\tiny]{preencher} que aceita texto e imagem. Para a avaliação pelo comitê de juízes, usam-se as APIs dos três modelos que compõem o comitê de juízes (ChatGPT, DeepSeek e Gemini) \cite{wang2025};
+    \item \textbf{Ferramentas de Software e Modelos}: Uma infraestrutura construída na linguagem Python (versão 3.12) para gerenciar o \textit{pipeline}. Para a geração, usa-se a interface de programação (API) do LLM gerador, o Gemini 3.8 Flash (identificador \texttt{gemini-3.8-flash}), com coleta prevista para maio de 2027. Se essa versão for descontinuada antes da coleta, será usada a sucessora estável indicada pelo fornecedor, e o identificador efetivamente usado será registrado. Recusas do modelo, se ocorrerem, serão registradas e tratadas como dado perdido, sem troca automática para outro modelo. Para a avaliação pelo comitê de juízes, usam-se as APIs dos três modelos que compõem o comitê de juízes: Claude Haiku 5.5 (\texttt{claude-haiku-5-5}), GPT-6 Luna (\texttt{gpt-6-luna}) e DeepSeek Flash (\texttt{deepseek-flash}, que corresponde ao DeepSeek-V4.1-Flash). O método de avaliação, com juízes em comitê e a regra de decisão, segue \citeonline{wang2025}, mas o comitê é diferente: os autores usaram o GPT-4o, o Claude 3.5 Sonnet e o Gemini 2 Flash. Aqui, o comitê mantém três juízes de fornecedores diferentes, com modelos da Anthropic (Claude), da OpenAI (GPT) e da DeepSeek. O Gemini saiu do comitê por ser o gerador, o que evita que um juiz avalie texto gerado por ele mesmo, e o DeepSeek entra no lugar dele, mantendo três fornecedores diferentes e reduzindo o risco de os juízes compartilharem o mesmo viés. Foram escolhidos os modelos de menor custo de cada fornecedor, porque julgar se um objetivo foi coberto é uma tarefa mais simples que gerar os CA e porque a regra de decisão exige a concordância dos três. Os identificadores serão confirmados antes da coleta; se algum modelo for descontinuado, será usado o sucessor estável indicado pelo fornecedor, e o identificador efetivamente usado será registrado; se algum for descontinuado, será usado o sucessor estável indicado pelo fornecedor, e o identificador efetivamente usado será registrado.;
 
-    \item \textbf{\textit{Templates} de \textit{prompt}}: O \textit{template} de \textit{prompt} é padronizado e fixo, baseado na estrutura \textit{Urial} \cite{wang2025}. Ele define o papel da IA, as regras de sintaxe \textit{Gherkin} e tem lacunas para incluir a história de usuário (\texttt{\{INPUT\_USER\_STORY\}}) e o contexto recuperado (\texttt{\{INPUT\_BACKGROUND\}}). No tratamento sem RAG, o espaço para contexto fica em branco, enquanto no tratamento com RAG ele é preenchido com os cinco trechos recuperados;
+    \item \textbf{\textit{Templates} de \textit{prompt}}: O \textit{template} de \textit{prompt} é padronizado e fixo, baseado na estrutura \textit{Urial} \cite{wang2025}. Ele define o papel da IA, as regras de sintaxe \textit{Gherkin} e tem lacunas para incluir a história de usuário (\texttt{\{INPUT\_USER\_STORY\}}) e o contexto recuperado (\texttt{\{INPUT\_BACKGROUND\}}). No tratamento sem RAG, o espaço para contexto fica em branco, enquanto no tratamento com RAG ele é preenchido com os cinco parágrafos e as cinco capturas de tela recuperados;
 
-    \item \textbf{Scripts de Automação e Recuperação}: \textit{Scripts} para extrair e vetorizar artefatos da base de conhecimento (com o modelo de \textit{embeddings} [preencher: modelo]),\todo[color=yellow, size=\tiny]{preencher} realizar a busca por similaridade e fazer as chamadas ao LLM gerador de maneira pareada para cada história de usuário, respeitando a ordem aleatória do desenho de comparação pareada;
+    \item \textbf{Scripts de Automação e Recuperação}: \textit{Scripts} para dividir a documentação em parágrafos e pontuá-los com o ICRALM (Llama-3.2-3B-Instruct), codificar as capturas de tela com o DSE (\texttt{Tevatron/dse-phi3-docmatix-v2}), selecionar os cinco parágrafos e as cinco telas de cada história e fazer as chamadas ao LLM gerador de maneira pareada para cada história de usuário, respeitando a ordem aleatória do desenho de comparação pareada;
 
     \item \textbf{Scripts de Avaliação e Análise Estatística}: \textit{Scripts} em Python para rodar o algoritmo de julgamento por LLMs juízes, enviando ao comitê de juízes cada objetivo atômico $T_i$ e a resposta gerada, coletando o parecer individual de cada juiz (total, parcial ou nenhuma), computando as métricas de Acc@Hit, Acc@Cor e similaridade semântica, e conduzindo o teste de normalidade e os testes de hipóteses (Shapiro-Wilk, teste $t$ pareado e Wilcoxon), com ajuste de Holm dos valores-p das duas hipóteses;
     
@@ -248,13 +263,9 @@ A experimentação possui como instrumentos de trabalho uma série de recursos e
     \item \textbf{Behave}: Framework Python para BDD utilizado para verificar a sintaxe correta dos arquivos \textit{Gherkin}, tanto os critérios do MeasureSoftGram convertidos para esta sintaxe quanto os cenários gerados pelos modelos nos dois tratamentos. Os resultados dessa verificação são armazenados de forma independente da avaliação de acurácia, realizada com base no conteúdo dos critérios.
 \end{itemize}
 
-\todo[inline, color=pink]{O painel (ChatGPT, DeepSeek e Gemini) está seguido da citação de Wang et al. (2025), o que sugere que os autores usaram esses mesmos modelos, mas eles usaram GPT-4o, Claude 3.5 Sonnet e Gemini 2 Flash. Citem Wang et al. apenas para o método (juízes em painel e regra de decisão), declarem que o painel deste estudo é diferente e justifiquem a escolha (acesso, custo e diversidade de fornecedores). Indiquem também o modelo e a versão exatos de cada juiz, porque ``ChatGPT'' é o nome de um produto, não de um modelo. Não me recordo de termos decidido retirar o claude. Por que ele foi retirado?}
-
 \todo[inline, color=pink]{Se a base de conhecimento do RAG contiver os próprios critérios de aceitação (por exemplo, nos repositórios do MeasureSoftGram e do CAPJu), o tratamento com RAG pode apenas copiar o gabarito, e a comparação deixa de medir o apoio do contexto. Digam exatamente o que entra na base, retirem dela os critérios de aceitação usados como gabarito e declarem esse cuidado na Validade interna. Se não for possível retirá-los, declarem como ameaça.}
 
 
-
-\todo[inline, color=pink]{O gerador aparece só como ``Gemini'' (linhas 96, 244 e 288), e a linha 96 cita Wang et al. (2025) logo depois, como se eles tivessem usado o mesmo modelo. Informem o modelo e a versão exatos (que precisa aceitar texto e imagem), o modelo de \textit{embeddings} da recuperação. Deixem também os hiperparâmetros iguais em todo o texto}
 
 
 \todo[inline, color=pink]{Explicar ``Validação pelos usuários é conhecida'': mostrem a evidência (quem validou, quando e em qual documento).}
@@ -267,13 +278,13 @@ O método de utilização dos instrumentos é o plano de execução passo a pass
     \item \textbf{Preparação da Base de Conhecimento e Indexação (Pré-processamento)}:
     \begin{itemize}
         \item Pesquisa e organização das histórias de usuário (\textit{User Stories}) e de suas respectivas informações (textos e imagens da tela do usuário);
-        \item Indexação de vetores da base de conhecimento usando o modelo ICRALM para obter trechos de texto (T-RAG) e do modelo DSE para obter imagens da tela do usuário (V-RAG) \cite{wang2025}.
+        \item Preparação da recuperação: divisão da documentação em parágrafos, a serem pontuados pelo ICRALM (Llama-3.2-3B-Instruct) para cada história (T-RAG), e codificação das capturas de tela pelo DSE, para a busca por similaridade de cosseno (V-RAG) \cite{wang2025}.
     \end{itemize}
 
     \item \textbf{Transformação do Gabarito em Gherkin}:
     \begin{itemize}
         \item Conversão dos CA do MeasureSoftGram (dados em Dado-Quando-Então) para a linguagem \textit{Gherkin}, sem alterar o conteúdo e fazendo com que os arquivos gerados tenham a linguagem do Behave;
-        \item Separação manual/organizada dos CA do gabarito de cada história de usuário em uma lista de objetivos de teste atômicos ($T_i$), mantendo a regra de negócio intacta (Dado-Quando-Então);
+        \item Divisão dos CA do gabarito de cada história de usuário em objetivos de teste atômicos ($T_i$), um por passo Então ou E de resultado, com o Dado e o Quando de que cada um depende (Seção~\ref{sec:contexto-exp}): primeiro, divisão independente de uma amostra de 10 histórias pelos dois autores, com o cálculo da concordância e a resolução das divergências por consenso; depois, divisão das demais histórias por um autor e revisão pelo outro;
         \item Salvamento dos objetivos atômicos em banco de dados organizado para usar na hora de avaliar.
     \end{itemize}
 
@@ -285,7 +296,7 @@ O método de utilização dos instrumentos é o plano de execução passo a pass
 
     \item \textbf{Execução dos Tratamentos e Geração dos Cenários em \textit{Gherkin}}:
     \begin{itemize}
-        \item \textit{Tratamento com RAG}: Para a história de usuário em execução, o módulo de recuperação extrai os cinco fragmentos textuais e visuais mais significativos da base de conhecimento. O contexto obtido é colocado no \textit{template} de \textit{prompt} (com base no modelo \textit{Urial}), e a solicitação é feita ao LLM gerador com a mesma temperatura dos dois tratamentos (temperatura 0);
+        \item \textit{Tratamento com RAG}: Para a história de usuário em execução, o módulo de recuperação seleciona os cinco parágrafos e as cinco capturas de tela mais relevantes da base de conhecimento. O contexto obtido é colocado no \textit{template} de \textit{prompt} (com base no modelo \textit{Urial}), e a solicitação é feita ao LLM gerador com a mesma configuração nos dois tratamentos;
         \item \textit{Tratamento sem RAG}: O mesmo \textit{template} de \textit{prompt} e história de usuário são enviados ao mesmo LLM gerador com os mesmos hiperparâmetros, mas o campo de contexto está em branco;
         \item Gravação das respostas com os cenários em \textit{Gherkin} criados para ambos os tratamentos em arquivos JSON marcados pelo ID da história e tratamento.
     \end{itemize}
@@ -298,7 +309,7 @@ O método de utilização dos instrumentos é o plano de execução passo a pass
 
     \item \textbf{Avaliação Automática por meio do Comitê de LLMs Juízes}:
     \begin{itemize}
-        \item Para cada objetivo atômico $T_i$ de cada história de usuário, os \textit{scripts} enviam o objetivo e a resposta completa criada pelo tratamento ao comitê de juízes (ChatGPT, DeepSeek e Gemini);
+        \item Para cada objetivo atômico $T_i$ de cada história de usuário, os \textit{scripts} enviam o objetivo e a resposta completa criada pelo tratamento ao comitê de juízes (Claude Haiku 5.5, GPT-6 Luna e DeepSeek Flash);
         \item Obtenção do parecer individual de cada juiz (cobertura total, parcial ou nenhuma);
         \item Associação do resultado às variáveis binárias de cada objetivo atômico: $Hit = 1$ quando todos os juízes indicam ao menos cobertura parcial, e $Correctness = 1$ quando todos indicam cobertura total.
     \end{itemize}
@@ -326,15 +337,23 @@ A validade de construto examina se as métricas escolhidas representam adequadam
 \begin{itemize}
     \item \textbf{Ameaça}: As métricas estatísticas de superfície mais comuns (como ROUGE, BLEU e Levenshtein) não podem capturar o significado de regras de negócio em formato \textit{Gherkin}. Por outro lado, o uso de juízes baseados em LLMs pode introduzir viés de alinhamento, sensibilidade ao \textit{prompt} ou inconsistência de avaliação.
 
-    \item \textbf{Mitigação}: Uma abordagem complementar de métricas é utilizada. A avaliação por LLMs juízes é conduzida sobre objetivos de teste atômicos ($T_i$) obtidos a partir da desconstrução prévia do gabarito. Para mitigar os vieses individuais dos modelos, é empregado um comitê diversificado de três LLMs juízes (ChatGPT, DeepSeek e Gemini) sujeitos a uma regra que exige a \textbf{concordância de todos os juízes} para contar um objetivo como atendido ou como correto, além do cálculo da similaridade semântica por vetores (\textit{embeddings}), que é apresentado de forma complementar. Como todo objetivo correto também é atendido, a métrica Acc@Hit é, por definição, maior ou igual à Acc@Cor, o que é levado em conta na interpretação dos resultados.
+    \item \textbf{Mitigação}: Uma abordagem complementar de métricas é utilizada. A avaliação por LLMs juízes é conduzida sobre objetivos de teste atômicos ($T_i$) obtidos a partir da desconstrução prévia do gabarito. Para mitigar os vieses individuais dos modelos, é empregado um comitê diversificado de três LLMs juízes (Claude Haiku 5.5, GPT-6 Luna e DeepSeek Flash) sujeitos a uma regra que exige a \textbf{concordância de todos os juízes} para contar um objetivo como atendido ou como correto, além do cálculo da similaridade semântica por vetores (\textit{embeddings}), que é apresentado de forma complementar. Como todo objetivo correto também é atendido, a métrica Acc@Hit é, por definição, maior ou igual à Acc@Cor, o que é levado em conta na interpretação dos resultados.
 
-    \item \textbf{Ameaça}: Viés de preferência por texto próprio, já que o modelo gerador pode coincidir com um dos modelos do comitê de juízes (como o Gemini).
+    \item \textbf{Ameaça}: Viés de preferência de um juiz por texto gerado pelo próprio modelo.
 
-    \item \textbf{Mitigação}: O comitê é formado por três juízes, nenhum dos quais decide sozinho. Além disso, o mesmo gerador é utilizado nos dois tratamentos, de modo que um eventual viés tende a afetar de forma semelhante as gerações com RAG e sem RAG, comprometendo mais o nível absoluto de acurácia do que a diferença pareada entre os tratamentos, que é o foco do experimento.
+    \item \textbf{Mitigação}: O gerador, o Gemini 3.8 Flash, não integra o comitê de juízes. Além disso, o comitê é formado por três juízes, nenhum dos quais decide sozinho, e o mesmo gerador é utilizado nos dois tratamentos, de modo que um eventual viés tende a afetar de forma semelhante as gerações com RAG e sem RAG, comprometendo mais o nível absoluto de acurácia do que a diferença pareada entre os tratamentos, que é o foco do experimento.
+
+    \item \textbf{Ameaça}: Os juízes são os modelos de menor custo de cada fornecedor e podem errar mais ao julgar a cobertura dos objetivos do que modelos maiores.
+
+    \item \textbf{Mitigação}: Julgar se um objetivo foi coberto é uma tarefa mais simples que gerar os CA, e a regra de decisão exige a concordância dos três juízes para contar um objetivo como atendido ou correto. Os mesmos juízes avaliam os dois tratamentos, de modo que um erro sistemático afeta igualmente as gerações com e sem RAG.
 
     \item \textbf{Ameaça}: Acc@Hit e Acc@Cor avaliam a cobertura dos objetivos atômicos do gabarito. Os critérios gerados não mapeados a nenhum desses objetivos, incluindo critérios espúrios criados pelo modelo, não mudam os valores das métricas. Da mesma forma, os critérios válidos não existentes no gabarito não são considerados acertos, pois o gabarito não possui todos os possíveis critérios válidos.
 
     \item \textbf{Mitigação}: Esta limitação é assumida e levada em conta na interpretação dos resultados, que são relativos à cobertura do gabarito, não à inexistência de critérios espúrios. A análise qualitativa complementar (Seção~\ref{sec:analise-complementar}) analisa os tipos de falha, incluindo alucinações.
+
+    \item \textbf{Ameaça}: A divisão do gabarito em objetivos de teste atômicos define o denominador do Acc@Hit e do Acc@Cor. Se ela dependesse de quem a faz, a mesma história poderia ter um número diferente de objetivos e, com isso, outra acurácia.
+
+    \item \textbf{Mitigação}: A divisão segue uma regra mecânica, um objetivo por resultado esperado (passo Então ou E), e a concordância entre os dois autores é medida em uma amostra antes da divisão das demais histórias (Seção~\ref{sec:contexto-exp}). Como os dois tratamentos são avaliados com os mesmos objetivos, uma eventual imprecisão na divisão afeta igualmente as gerações com e sem RAG.
 
     \item \textbf{Ameaça}: Parte do gabarito é transcrita pelos autores (os critérios do MeasureSoftGram precisam ser convertidos para a sintaxe \textit{Gherkin}), e parte foi escrita por outras pessoas (os cenários do CAPJu). A diferença de autoria e de estilo pode introduzir vieses de redação ou omissões.
 
@@ -356,7 +375,7 @@ A validade interna é o grau de confiabilidade com que se pode dizer que os efei
 \begin{itemize}
     \item \textbf{Ameaça}: O não-determinismo intrínseco à geração por modelos de linguagem de grande porte, variações de contexto e possíveis mudanças na disponibilidade ou na versão dos serviços durante a coleta de dados.
 
-    \item \textbf{Mitigação}: Fixam-se os parâmetros de inferência: temperatura $= 0$ no gerador e temperatura $= 0$ e $top\_p = 0{,}1$ nos juízes, reduzindo a variabilidade sem garantir saídas idênticas. Adota-se uma comparação pareada: cada história recebe os dois tratamentos com o mesmo gerador e a mesma estrutura de \textit{prompt} (\textit{Urial}). A ordem dos tratamentos é aleatorizada para evitar que um deles seja sempre executado primeiro.
+    \item \textbf{Mitigação}: Fixam-se os modelos e as versões do gerador e dos juízes, com a configuração de raciocínio padrão registrada. Como os modelos atuais não permitem fixar a temperatura, parte da variação entre execuções permanece. Ela não favorece nenhum dos tratamentos, pois afeta igualmente as gerações com e sem RAG. Adota-se uma comparação pareada: cada história recebe os dois tratamentos com o mesmo gerador e a mesma estrutura de \textit{prompt} (\textit{Urial}). A ordem dos tratamentos é aleatorizada para evitar que um deles seja sempre executado primeiro.
 \end{itemize}
 
 \subsubsection*{Validade externa}
@@ -376,7 +395,7 @@ A validade de conclusão refere-se à relação estatística entre a variável i
 \begin{itemize}
     \item \textbf{Ameaça}: Perigo de perda de poder estatístico (\textit{statistical power}) ou de violação dos pressupostos distributivos devido à restrição do tamanho amostral em 50 histórias de usuário ($N = 50$), o que poderia causar erros de Tipo I (falsos positivos) ou Tipo II (falsos negativos).
 
-    \item \textbf{Mitigação}: O desenho de comparação pareada é o principal atenuante, pois cada uma das 50 histórias de usuário é submetida aos dois tratamentos (sem RAG e com RAG), gerando 50 pares de comparação direta (100 execuções de geração no total) e eliminando a variabilidade intrínseca a cada história. A inferência é realizada ao nível da história, uma vez que os objetivos atômicos de uma mesma história não são observações independentes. Para testar a normalidade das diferenças pareadas, utiliza-se o \textbf{teste de Shapiro-Wilk}, adequado para amostras de pequeno a médio porte. Se a normalidade for negada, utiliza-se o teste de Wilcoxon; caso contrário, o teste $t$ pareado, sob o nível de significância de $\alpha = 0{,}05$, com os valores-p das duas hipóteses ajustados pelo método de Holm para controlar o erro do Tipo I, acompanhados pelo cálculo do tamanho do efeito (\textit{effect size}, através de $r$ de Rosenthal para o teste de Wilcoxon e $d$ de Cohen para o teste $t$ pareado) para medir a importância prática das diferenças observadas.
+    \item \textbf{Mitigação}: O desenho de comparação pareada é o principal atenuante, pois cada uma das 50 histórias de usuário é submetida aos dois tratamentos (sem RAG e com RAG), gerando 50 pares de comparação direta (100 execuções de geração no total) e eliminando a variabilidade intrínseca a cada história. A inferência é realizada ao nível da história, uma vez que os objetivos atômicos de uma mesma história não são observações independentes. Para testar a normalidade das diferenças pareadas, utiliza-se o \textbf{teste de Shapiro-Wilk} \cite[seção~11.4]{wohlin2024}. Se a normalidade for negada, utiliza-se o teste de Wilcoxon; caso contrário, o teste $t$ pareado, sob o nível de significância de $\alpha = 0{,}05$, com os valores-p das duas hipóteses ajustados pelo método de Holm para controlar o erro do Tipo I, acompanhados pelo cálculo do tamanho do efeito (\textit{effect size}, através de $r$ de Rosenthal para o teste de Wilcoxon e $d$ de Cohen para o teste $t$ pareado) para medir a importância prática das diferenças observadas.
 \end{itemize}
 
 \subsection{Análise complementar}
@@ -385,7 +404,7 @@ A validade de conclusão refere-se à relação estatística entre a variável i
 Além da verificação das hipóteses primárias que dizem respeito à taxa de cobertura (Acc@Hit e Acc@Cor), será feito um estudo descritivo e exploratório, sem testes de hipóteses, com o objetivo de dar uma visão geral da estrutura dos critérios gerados e dos tipos de erros mais comuns em cada tratamento:
 
 \begin{enumerate}
-    \item \textbf{Similaridade Semântica Vetorial}: similaridade de cosseno entre os \textit{embeddings} dos critérios em \textit{Gherkin} gerados e os critérios do gabarito da história de usuário correspondente \cite{wang2025}. Esta medida será apresentada descritivamente (média e mediana por tratamento), sem hipótese estatística associada, pois a análise estatística de medidas automáticas não considera o contexto dos critérios \cite{wang2025};
+    \item \textbf{Similaridade Semântica Vetorial}: similaridade de cosseno entre os \textit{embeddings} dos critérios em \textit{Gherkin} gerados e os critérios do gabarito da história de usuário correspondente \cite{wang2025}. Os \textit{embeddings} serão gerados pelo modelo SBERT \texttt{paraphrase-multilingual-MiniLM-L12-v2} \cite{reimers2019}, versão multilíngue do modelo usado por \citeonline{wang2025} na recuperação, escolhida porque os critérios do MeasureSoftGram estão em português e os do CAPJu, em inglês. Esta medida será apresentada descritivamente (média e mediana por tratamento), sem hipótese estatística associada, pois a análise estatística de medidas automáticas não considera o contexto dos critérios \cite{wang2025};
 
     \item \textbf{Métricas Estatísticas e Lexicais Secundárias}: Para avaliar a sobreposição sintática e a similaridade estrutural entre os critérios em \textit{Gherkin} gerados e o gabarito de referência, serão calculadas as seguintes métricas automáticas quantitativas \cite{wang2025}:
     \begin{itemize}
@@ -394,10 +413,11 @@ Além da verificação das hipóteses primárias que dizem respeito à taxa de c
         \item \textbf{Distância de Levenshtein}: para medir o menor número de edições de caracteres necessárias para alinhar os cenários gerados ao gabarito.
     \end{itemize}
 
-    \item \textbf{Análise Qualitativa de Modos de Falha e Alucinações}: Inspeção qualitativa da amostra de cenários que receberam baixas pontuações pelos juízes (cobertura nenhuma ou parcial), agrupando as falhas em três categorias principais:
+    \item \textbf{Análise Qualitativa de Modos de Falha e Alucinações}: Inspeção qualitativa dos CA gerados para uma amostra de histórias com Acc@Cor menor que 1 em pelo menos um tratamento. Entre essas histórias, serão sorteadas 20, 10 de cada projeto, e, para cada uma, serão lidos os CA gerados nos dois tratamentos, o que permite comparar as falhas com e sem RAG. A leitura abrange os CA inteiros, e não só os objetivos não cobertos, pois critérios inventados não correspondem a nenhum objetivo do gabarito. Os dois autores classificarão as falhas de forma independente, e as divergências serão resolvidas por consenso. As falhas serão agrupadas em três categorias principais, além de uma categoria ``outras'', descrita conforme os casos que surgirem:
     \begin{itemize}
         \item Alucinação de regras: inclusão de pré-condições ou asserções falsas não baseadas na história ou na documentação;
         \item Omissão de fluxos de exceção: falta de critérios que cobrem caminhos negativos e restrições de interface;
         \item Redundância e verbosidade: criação de critérios duplicados ou paráfrases de uma mesma condição.
     \end{itemize}
+    O resultado será apresentado como a contagem de falhas por categoria e por tratamento, de forma descritiva e sem teste de hipótese.
 \end{enumerate}
