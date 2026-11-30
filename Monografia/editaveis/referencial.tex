@@ -1,7 +1,7 @@
 \chapter[Referencial teórico]{Referencial teórico}
 \label{cap:referencial}
 
-Este capítulo apresenta o referencial teórico que fundamenta o trabalho: a engenharia de \textit{software} experimental, que sustenta a revisão e o estudo empírico; os métodos ágeis; as histórias de usuário e os critérios de aceitação; o \textit{Behavior-Driven Development (BDD)} e o \textit{Gherkin}; os modelos de linguagem de grande porte, com as estratégias de \textit{prompt}, a geração aumentada por recuperação e a entrada multimodal; e as formas de avaliar os critérios gerados.
+Este capítulo apresenta o referencial teórico que fundamenta o trabalho: a engenharia de \textit{software} experimental, que sustenta a revisão e o estudo empírico; os métodos ágeis; as histórias de usuário e os critérios de aceitação; o \textit{Behavior-Driven Development} (BDD) e o \textit{Gherkin}; os modelos de linguagem de grande porte, com as estratégias de \textit{prompt}, a geração aumentada por recuperação e a entrada multimodal; e as formas de avaliar os critérios gerados.
 
 \section{Engenharia de Software Experimental}
 \label{sec:es-experimental}
@@ -37,7 +37,7 @@ O \textit{Goal Question Metric} (GQM) parte do princípio de que a medição dev
 
 Uma revisão sistemática da literatura é um meio de identificar, avaliar e interpretar toda a pesquisa disponível que seja relevante para uma questão de pesquisa, um tema ou um fenômeno de interesse. Os estudos individuais analisados são chamados de estudos primários, e a revisão é um estudo secundário \cite{kitchenham2007}. Segundo \citeonline{kitchenham2007}, a revisão se divide em três fases: planejamento, condução e relato. No planejamento, é definido um protocolo com as questões de pesquisa, a estratégia de busca, os critérios de seleção e o procedimento de extração. Definir o protocolo antes de conduzir a revisão reduz o risco de que as escolhas dos pesquisadores sejam influenciadas pelos resultados encontrados.
 
-Para formular as questões e a busca, \citeonline{kitchenham2007} recomendam a estrutura PICOC, que organiza o tema em População, Intervenção, Comparação, Resultado (\textit{Outcome}) e Contexto. Essa estrutura amplia o PICO, usado na área da saúde para delimitar revisões sistemáticas \cite{pai2004}, com o elemento Contexto, que indica onde a intervenção é aplicada.
+Para formular as questões e a busca, \citeonline{kitchenham2007} recomendam a estrutura PICOC, que organiza o tema em População, Intervenção, Comparação, Resultado (\textit{Outcome}) e Contexto. Essa estrutura amplia o PICO (\textit{Population, Intervention, Comparison, Outcome}), usado na área da saúde para delimitar revisões sistemáticas \cite{pai2004}, com o elemento Contexto, que indica onde a intervenção é aplicada.
 
 Neste trabalho, chama-se revisão estruturada a revisão que segue as etapas propostas por \citeonline{kitchenham2007}, com protocolo, questões de pesquisa, \textit{string} de busca, critérios de seleção e formulário de extração, mas sem algumas etapas formais da revisão sistemática, como a avaliação da qualidade de cada estudo por meio de um \textit{checklist}. O protocolo adotado é descrito no Capítulo~\ref{cap:revisao}.
 
@@ -72,7 +72,7 @@ Os métodos ágeis ganharam forma em 2001, com o Manifesto para Desenvolvimento 
 
 Os próprios autores ressalvam que, ``mesmo havendo valor nos itens à direita, valorizamos mais os itens à esquerda'' \cite[não paginado]{beck2001}.
 
-Esses valores foram incorporados aos métodos, técnicas e visão de como se desenvolver e entregar produtos de software. No que se refere a forma de tratar os requisitos, processos prescritivos propunham levantar e documentar todos os requisitos em fases iniciais do projeto.
+Esses valores foram incorporados aos métodos, técnicas e visão de como se desenvolver e entregar produtos de \textit{software}. No que se refere à forma de tratar os requisitos, processos prescritivos propunham levantar e documentar todos os requisitos em fases iniciais do projeto.
 Já os processos baseados em metodologias ágeis partiam do princípio de que não é possível descobrir tudo de uma vez e de que a relevância de uma funcionalidade muda com o tempo e com o que já foi entregue \cite{cohn2004}. Entre outras razões, os requisitos costumam ser registrados como histórias de usuário, cujos detalhes são adiados até perto do momento em que serão desenvolvidas. Uma funcionalidade ainda distante pode ser escrita como uma história grande, chamada épico, e depois dividida em histórias menores, refinadas em conversas entre a equipe do cliente e os desenvolvedores \cite{cohn2004}.
 
 No Scrum, método ágil para o gerenciamento de projetos, essas histórias compõem o \textit{backlog} do produto, a lista de todas as funcionalidades desejadas para o produto. O \textit{backlog} não é escrito por completo no início do projeto: ele cresce e muda à medida que a equipe aprende sobre o produto e seus usuários, e seus itens são ordenados por prioridade pelo dono do produto (\textit{Product Owner}) \cite{cohn2004}. Como os detalhes de cada história só são definidos quando ela se aproxima do desenvolvimento, é nesse momento que se escrevem as condições para que ela seja aceita, isto é, os critérios de aceitação, apresentados na Seção~\ref{sec:hu-ca}.
@@ -86,9 +86,9 @@ Uma história de usuário descreve uma funcionalidade que tem valor para quem us
 
 Os critérios de aceitação correspondem à confirmação. \citeonline{cohn2004} trata deles como testes de aceitação, que registram os detalhes surgidos nas conversas, documentam suposições do cliente e servem de critério para decidir se a história foi totalmente implementada. Por isso, devem ser escritos antes de a programação começar.
 
-Na prática profissional, os critérios de aceitação costumam ser escritos em linguagem natural estruturada, e o formato \textit{Gherkin}, com o padrão Dado-Quando-Então (\textit{Given}--\textit{When}--\textit{Then}), é amplamente adotado para isso \cite{wang2025}. Na revisão estruturada deste trabalho, porém, ele divide espaço com listas de frases livres (Seção~\ref{sec:qp5}). \citeonline{wang2025} também diferenciam os critérios de aceitação de testes de unidade e de integração. Estes verificam detalhes de implementação. Já os critérios refletem objetivos de alto nível do usuário e do negócio, nuances do domínio e o comportamento esperado do sistema. Escrevê-los à mão exige conhecer o requisito e o contexto, além de tempo. O trabalho fica mais difícil quando a história é ambígua ou traz poucos detalhes. Essa dificuldade motiva o uso de LLMs na geração (Seção~\ref{sec:llm}).
+Na prática profissional, os critérios de aceitação costumam ser escritos em linguagem natural estruturada, e o formato \textit{Gherkin}, com o padrão Dado-Quando-Então (\textit{Given-When-Then}), é amplamente adotado para isso \cite{wang2025}. Na revisão estruturada deste trabalho, porém, ele divide espaço com listas de frases livres (Seção~\ref{sec:qp5}). \citeonline{wang2025} também diferenciam os critérios de aceitação de testes de unidade e de integração. Estes verificam detalhes de implementação. Já os critérios refletem objetivos de alto nível do usuário e do negócio, nuances do domínio e o comportamento esperado do sistema. Escrevê-los à mão exige conhecer o requisito e o contexto, além de tempo. O trabalho fica mais difícil quando a história é ambígua ou traz poucos detalhes. Essa dificuldade motiva o uso de LLMs na geração (Seção~\ref{sec:llm}).
 
-Um critério de aceitação costuma verificar mais de uma condição. Por isso, \citeonline{wang2025} dividem os critérios de referência em objetivos de teste atômicos, cada um com uma única condição verificável. Assim, é possível medir se um critério gerado cobre cada objetivo de forma total, parcial ou nula. Essa decomposição é a base das métricas de avaliação usadas neste trabalho (Seção~\ref{sec:ref-avaliacao}). O formato \textit{Gherkin} e a prática que o originou são apresentados na Seção~\ref{sec:bdd}.
+Um critério de aceitação costuma verificar mais de uma condição. Por isso, \citeonline{wang2025} dividem os critérios de referência em objetivos de teste atômicos, cada um com uma única condição verificável. Assim, é possível medir se um critério gerado cobre cada objetivo de forma total, parcial ou nenhuma. Essa decomposição é a base das métricas de avaliação usadas neste trabalho (Seção~\ref{sec:ref-avaliacao}). O formato \textit{Gherkin} e a prática que o originou são apresentados na Seção~\ref{sec:bdd}.
 
 \section{\textit{Behavior-Driven Development} e \textit{Gherkin}}
 \label{sec:bdd}
@@ -147,13 +147,13 @@ No tratamento sem RAG, o campo de contexto do \textit{prompt} fica vazio, como n
 
 Avanços recentes integraram capacidades de visão aos LLMs, que passaram a processar texto e imagem ao mesmo tempo. Há modelos comerciais com essa capacidade, como o GPT-4V, e modelos abertos, como o LLaVA \cite{ma2024}, o Qwen 2.5 VL e o InternVL 3 \cite{zyberaj2026}. Esses modelos multimodais podem receber, além do texto da tarefa, imagens como capturas de tela, protótipos ou diagramas \cite{wang2025,zyberaj2026}.
 
-Em \citeonline{wang2025}, as capturas de tela recuperadas são enviadas ao LLM codificadas em base64, junto com o \textit{prompt}. Segundo os autores, a informação visual é especialmente útil para gerar CA ligados à interface. Na comparação sem RAG, eles mantiveram o mesmo modelo de \textit{prompt} e retiraram as imagens. A versão completa superou essa variação na maior parte das medidas. Para os autores, uma explicação possível é que o texto do domínio já dá contexto suficiente, mas as imagens são decisivas para a correção dos CA \cite{wang2025}.
+Em \citeonline{wang2025}, as capturas de tela recuperadas são enviadas ao LLM codificadas em base64, junto com o \textit{prompt}. Segundo os autores, a informação visual é especialmente útil para gerar CA ligados à interface. Na variação sem RAG, que retira o contexto recuperado e, com ele, as imagens, eles mantiveram o mesmo modelo de \textit{prompt}. A versão completa superou essa variação na maior parte das medidas. Para os autores, uma explicação possível é que o texto do domínio já dá contexto suficiente, mas as imagens são decisivas para a correção dos CA \cite{wang2025}.
 
 
 \section{Avaliação de critérios gerados}
 \label{sec:ref-avaliacao}
 
-Para comparar os CA gerados com e sem RAG, é preciso medi-los. Esta seção apresenta os conceitos de medição e as métricas que sustentam a análise da QP8 (Seção~\ref{sec:qp8}) e a avaliação planejada no Capítulo~\ref{cap:planejamento}.
+Para comparar os CA gerados com e sem RAG, é preciso medi-los. Esta seção apresenta os conceitos de medição e as métricas que sustentam a análise da oitava questão de pesquisa (QP8) da revisão (Seção~\ref{sec:qp8}) e a avaliação planejada no Capítulo~\ref{cap:planejamento}.
 
 Segundo \citeonline[seção~3.4.1]{wohlin2024}, uma medida é um mapeamento do atributo de uma entidade para um valor de medida, em geral numérico, e cada forma de fazer esse mapeamento é uma escala. Neste trabalho, chama-se métrica uma medida com cálculo e interpretação definidos, critério também usado na QP8. As medidas podem ser objetivas, que dependem só do objeto medido, ou subjetivas, em que quem mede faz um julgamento \cite[seção~3.4.3]{wohlin2024}. As similaridades textuais descritas adiante são objetivas. Já as notas atribuídas por pessoas são subjetivas, e as atribuídas por LLMs são tratadas aqui da mesma forma, por também envolverem julgamento.
 
@@ -173,7 +173,7 @@ As duas métricas podem ser calculadas por caso, como a média das acurácias de
 \citeonline{wang2025} também usam medidas de similaridade entre o texto gerado e o gabarito, inspirados em \citeonline{arora2024}:
 
 \begin{itemize}
-  \item \textbf{Similaridade de cosseno:} compara os \textit{embeddings} SentBERT do texto gerado e do gabarito (Equação~\ref{eq:cosseno}) \cite[p.~3341]{wang2025};
+  \item \textbf{Similaridade de cosseno:} compara os \textit{embeddings} SBERT do texto gerado e do gabarito (Equação~\ref{eq:cosseno}) \cite[p.~3341]{wang2025};
   \item \textbf{BLEU:} mede a precisão de n-gramas, isto é, de sequências de \textit{n} palavras, do texto gerado em relação à referência, com uma penalidade para textos mais curtos. O valor vai de 0 a 1 \cite[p.~312, 315]{papineni2002};
   \item \textbf{ROUGE:} conta as palavras e as sequências de palavras em comum com a referência, com foco na revocação \cite[p.~247]{arora2024};
   \item \textbf{Distância de Levenshtein:} é o menor número de edições de um único caractere necessárias para transformar um texto no outro. Quanto menor o valor, mais parecidos são os textos \cite[p.~3341]{wang2025}.
