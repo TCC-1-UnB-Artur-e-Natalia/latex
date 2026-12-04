@@ -37,7 +37,7 @@ Portanto, a questão principal tem duas frentes. A revisão estruturada da liter
 
 Este trabalho se fundamenta em dois tipos de estudos: as referências metodológicas, que apresentaram as orientações para o planejamento do experimento, e o estudo de \citeonline{wang2025}, que serviu de modelo para a definição dos tratamentos e da validação.
 
-A referência metodológica utilizada foi o trabalho de \citeonline[seção~6.3]{wohlin2024}, que propõe uma estrutura para o processo experimental na Engenharia de Software, e que serviu como guia para a escolha do delineamento experimental, a formulação de hipóteses, a escolha de testes estatísticos e a discussão de ameaças à validade. Para a definição da pergunta de pesquisa específica e suas métricas a partir do objetivo proposto, utilizou-se a abordagem GQM \cite{basili1994}.
+A referência metodológica utilizada foi o trabalho de \citeonline[seção~6.3]{wohlin2024}, que propõe uma estrutura para o processo experimental na Engenharia de \textit{Software}, e que serviu como guia para a escolha do delineamento experimental, a formulação de hipóteses, a escolha de testes estatísticos e a discussão de ameaças à validade. Para a definição da pergunta de pesquisa específica e suas métricas a partir do objetivo proposto, utilizou-se a abordagem GQM \cite{basili1994}.
 
 O trabalho de \citeonline{wang2025} propôs a arquitetura RAGcceptance M2RE para a elaboração de CA, que integra a recuperação de dados textuais e visuais, e que foi avaliada também em um estudo de ablação: os autores retiraram a recuperação do \textit{pipeline} e compararam os resultados, para medir quanto ela contribui. Esse trabalho serviu como base para a adaptação do \textit{pipeline} de recuperação e geração, o modelo de \textit{prompt}, a decomposição do gabarito \textit{ground truth} em objetivos atômicos e o comitê de LLMs avaliadores.
 
@@ -51,13 +51,13 @@ Portanto, esses estudos serviram como base metodológica e de ponto de partida p
 \subsection{Contexto}
 \label{sec:contexto-exp}
 
-O experimento será realizado no contexto de dois projetos de aplicações \textit{web} desenvolvidos com métodos ágeis na disciplina Engenharia de Produto de Software da Universidade de Brasília, em diferentes semestres: o MeasureSoftGram, desenvolvido no semestre 2026/2 \cite{measuresoftgram2026doc}, e o CAPJu, desenvolvido no semestre 2023/1 \cite{capju2023doc}. Para ambos os projetos, serão utilizados os artefatos disponíveis em seus respectivos repositórios, incluindo documentações, histórias de usuário e protótipos.
+O experimento será realizado no contexto de dois projetos de aplicações \textit{web} desenvolvidos com métodos ágeis na disciplina Engenharia de Produto de \textit{Software} da Universidade de Brasília, em diferentes semestres: o MeasureSoftGram, em sua edição do semestre 2026/2, que também documenta funcionalidades entregues em 2026/1 \cite{measuresoftgram2026doc}, e o CAPJu, desenvolvido no semestre 2023/1 \cite{capju2023doc}. Para ambos os projetos, serão utilizados os artefatos disponíveis em seus respectivos repositórios, incluindo documentações, histórias de usuário e protótipos.
 
 Além do repositório original do CAPJu \cite{capju2023doc}, será usado o repositório do Trabalho de Conclusão de Curso de Gustavo França Boa Sorte e Leandro de Almeida Oliveira \cite{capju2026cenarios}. Nele estão os cenários em \textit{Gherkin} que esses autores escreveram a partir das histórias de usuário do CAPJu, um para cada CA da \textit{issue}. Como o objetivo deles era gerar testes automatizados com a ferramenta Cypress Copilot, os cenários trazem informações que só servem para executar o teste: o endereço da aplicação, as credenciais de teste, seletores CSS e tempos de espera. Os cenários também foram ajustados várias vezes, até que o teste gerado rodasse sem erros \cite{capju2026cenarios}. Mais adiante, nesta seção, descreve-se como esses elementos serão tratados.
 
 Esses projetos foram escolhidos porque registram histórias de usuário com CA e permitem rastrear de onde vieram esses critérios, o que não é comum em dados públicos. A Tabela~\ref{tab:origem-gabarito} mostra, para cada projeto, quem escreveu os CA usados como gabarito, se houve validação e onde ela está registrada. Os dois projetos não estão na mesma situação. No MeasureSoftGram, validar os cenários com o \textit{Product Owner} (PO) faz parte do processo, e isso fica registrado nas \textit{issues}. No CAPJu, os CA originais estão nas \textit{issues} encerradas, mas os cenários usados como gabarito foram escritos depois, por outras pessoas, e não há registro de que usuários os tenham validado. Essas diferenças são discutidas como ameaças na Seção~\ref{sec:validade}. Trata-se, portanto, de uma amostragem por conveniência.
 
-\begin{table}[htb]
+\begin{table}[H]
   \centering
   \caption{Origem e validação dos CA usados como gabarito}
   \label{tab:origem-gabarito}
@@ -78,7 +78,7 @@ Esses projetos foram escolhidos porque registram histórias de usuário com CA e
 
 \textbf{Amostra:} 31 histórias de usuário, 13 do MeasureSoftGram e 18 do CAPJu, escolhidas pelas etapas da Tabela~\ref{tab:selecao-amostra}. Só entram histórias de usuário. Tarefas, defeitos e épicos ficam de fora, mesmo quando têm cenários Dado-Quando-Então, porque não há neles uma história para entregar ao gerador. A lista final das histórias ficará no repositório de artefatos do trabalho.
 
-\begin{table}[htb]
+\begin{table}[H]
   \centering
   \caption{Seleção das histórias de usuário da amostra}
   \label{tab:selecao-amostra}
@@ -114,7 +114,7 @@ Os CA utilizados como gabarito em cada projeto serão decompostos em objetivos d
 \label{sec:variaveis}
 
 \subsubsection*{Fator experimental}
-O experimento apresenta apenas um fator: \textbf{Uso do RAG para a geração de CA no Gherkin}. O fator possui dois níveis (tratamentos) relativos a duas configurações do mesmo \textit{pipeline} de geração.
+O experimento apresenta apenas um fator: \textbf{Uso do RAG para a geração de CA no \textit{Gherkin}}. O fator possui dois níveis (tratamentos) relativos a duas configurações do mesmo \textit{pipeline} de geração.
 
 \begin{enumerate} 
     \item \textbf{Sem RAG}: o modelo é fornecido com o \textit{prompt} padronizado e com a história de usuário; 
@@ -183,8 +183,8 @@ Estas variáveis são:
 
 \begin{itemize}
     \item \textbf{LLM gerador e versão}: o mesmo modelo, o Gemini 3.8 Flash (identificador \texttt{gemini-3.8-flash}), é empregado nas duas configurações de cada história de usuário.
-    \item \textbf{Parâmetros de geração}: o gerador e os juízes são usados com a configuração de raciocínio padrão de cada modelo, registrada e mantida igual nos dois tratamentos. \citeonline{wang2025} fixaram a temperatura em 0 e o $top\_p$ em 0,1 nos juízes, mas isso não é reproduzido aqui, porque os modelos atuais ignoram ou rejeitam esses parâmetros. Com isso, as saídas podem variar entre execuções.
-    \item \textbf{Estrutura do \textit{template} de prompt}: a mesma estrutura de \textit{prompt} padronizada (adaptada da técnica Urial) é utilizada. O papel da IA, as instruções do formato \textit{Gherkin} e o espaço para a história de usuário são idênticos.
+    \item \textbf{Parâmetros de geração}: o gerador e os juízes são usados com a configuração de raciocínio padrão de cada modelo, registrada e mantida igual nos dois tratamentos. \citeonline{wang2025} fixaram a temperatura em 0 e o \texttt{top\_p} em 0,1 nos juízes, mas isso não é reproduzido aqui, porque os modelos atuais ignoram ou rejeitam esses parâmetros. Com isso, as saídas podem variar entre execuções.
+    \item \textbf{Estrutura do \textit{template} de \textit{prompt}}: a mesma estrutura de \textit{prompt} padronizada (adaptada da técnica Urial) é utilizada. O papel da IA, as instruções do formato \textit{Gherkin} e o espaço para a história de usuário são idênticos.
     \item \textbf{Entrada e idioma}: nos dois tratamentos, cada história é entregue com o mesmo título e a mesma descrição padronizada, e o \textit{template} pede os CA no idioma do gabarito do projeto.
     \item \textbf{Corpus da base de conhecimento}: a mesma base de documentos e de telas do projeto, montada sem os CA do gabarito (Seção~\ref{sec:instrumentacao}), é usada na indexação e na busca de todas as histórias daquele projeto.
     \item \textbf{Quantidade de trechos recuperados}: cinco parágrafos da documentação (T-RAG) e cinco telas (V-RAG) são retornados pelo módulo de recuperação no tratamento com RAG.
@@ -199,11 +199,11 @@ Estas variáveis são:
 
 As hipóteses para a Questão Específica da Seção~\ref{sec:quest-de-pesq} serão modeladas como uma diferença pareada entre os tratamentos, de forma a quantificar, estatisticamente, o impacto do uso de RAG na geração de CA em formato \textit{Gherkin}. Para cada história de usuário $j$, temos:
 \[
-d_j^{\mathrm{Hit}} = \mathrm{Acc@Hit}_{j,\mathrm{Com\ RAG}} - \mathrm{Acc@Hit}_{j,\mathrm{Sem\ RAG}}
+d_j^{\mathrm{Hit}} = \mathrm{Acc@Hit}_{j,\mathrm{C}} - \mathrm{Acc@Hit}_{j,\mathrm{S}}
 \quad \mathrm{e} \quad
-d_j^{\mathrm{Cor}} = \mathrm{Acc@Cor}_{j,\mathrm{Com\ RAG}} - \mathrm{Acc@Cor}_{j,\mathrm{Sem\ RAG}}
+d_j^{\mathrm{Cor}} = \mathrm{Acc@Cor}_{j,\mathrm{C}} - \mathrm{Acc@Cor}_{j,\mathrm{S}}
 \]
-como as diferenças nas taxas obtidas com e sem RAG e $\mu_d^{\mathrm{Hit}}$ e $\mu_d^{\mathrm{Cor}}$ as respectivas médias populacionais dessas diferenças \cite[seção~9.5.3]{wohlin2024}.
+como as diferenças nas taxas obtidas com RAG (C) e sem RAG (S) e $\mu_d^{\mathrm{Hit}}$ e $\mu_d^{\mathrm{Cor}}$ as respectivas médias populacionais dessas diferenças \cite[seção~9.5.3]{wohlin2024}.
 
 \subsubsection*{Hipóteses para a Taxa de Cobertura de Atendimento (Acc@Hit)}
 
@@ -304,16 +304,16 @@ A experimentação possui como instrumentos de trabalho uma série de recursos e
 
     \item \textbf{Base de Conhecimento}: cada projeto tem sua própria base, com uma parte textual e outra visual, montada sem os CA do gabarito e sem o texto do qual eles foram derivados. A parte textual reúne a documentação do produto que está no repositório do projeto e, das \textit{issues} de história de usuário, só o título e a descrição. Fica de fora tudo o que descreve ou discute o comportamento esperado: as seções de CA das \textit{issues} (incluindo as listas que resumem os cenários), os critérios técnicos, as instruções de validação e os comentários. Também saem os relatórios de \textit{sprint} e as atas de reunião, que costumam citar os critérios, e os trechos da documentação que tenham cenários Dado-Quando-Então. A parte visual reúne os quadros (\textit{frames}) do arquivo de protótipos do Figma de cada projeto e as imagens anexadas à seção de protótipo das \textit{issues}; quando uma dessas imagens for o mesmo quadro do Figma, ela entra uma só vez. Ao gerar os CA de uma história, a \textit{issue} dela mesma fica fora da recuperação textual, porque seu conteúdo já é a entrada do modelo. \citeonline{wang2025} usaram capturas de tela do sistema em uso, mas afirmam que a recuperação visual também se aplica a protótipos de interface (\textit{mock-ups}). Antes da coleta, um \textit{script} procura na base textual cada passo do gabarito, com o texto exato, e o que for encontrado é removido e registrado. A lista de documentos de cada base e a data em que os protótipos foram exportados também ficam registradas no repositório de artefatos;
     
-    \item \textbf{Ferramentas de Software e Modelos}: Uma infraestrutura construída na linguagem Python (versão 3.12) para gerenciar o \textit{pipeline}. Para a geração, usa-se a interface de programação (API) do LLM gerador, o Gemini 3.8 Flash (identificador \texttt{gemini-3.8-flash}), com coleta prevista para maio de 2027. Se essa versão for descontinuada antes da coleta, será usada a sucessora estável indicada pelo fornecedor, e o identificador efetivamente usado será registrado. Recusas do modelo, se ocorrerem, serão registradas e tratadas como dado perdido, sem troca automática para outro modelo. Para a avaliação pelo comitê de juízes, usam-se as APIs dos três modelos que compõem o comitê de juízes: Claude Haiku 5.5 (\texttt{claude-haiku-5-5}), GPT-6 Luna (\texttt{gpt-6-luna}) e DeepSeek Flash (\texttt{deepseek-flash}, que corresponde ao DeepSeek-V4.1-Flash). O método de avaliação, com juízes em comitê e a regra de decisão, segue \citeonline{wang2025}, mas o comitê é diferente: os autores usaram o GPT-4o, o Claude 3.5 Sonnet e o Gemini 2 Flash. Aqui, o comitê mantém três juízes de fornecedores diferentes, com modelos da Anthropic (Claude), da OpenAI (GPT) e da DeepSeek. O Gemini saiu do comitê por ser o gerador, o que evita que um juiz avalie texto gerado por ele mesmo, e o DeepSeek entra no lugar dele, mantendo três fornecedores diferentes e reduzindo o risco de os juízes compartilharem o mesmo viés. Foram escolhidos os modelos de menor custo de cada fornecedor, porque julgar se um objetivo foi coberto é uma tarefa mais simples que gerar os CA e porque a regra de decisão exige a concordância dos três. Os identificadores serão confirmados antes da coleta; se algum modelo for descontinuado, será usado o sucessor estável indicado pelo fornecedor, e o identificador efetivamente usado será registrado;
+    \item \textbf{Ferramentas de \textit{Software} e Modelos}: Uma infraestrutura construída na linguagem Python (versão 3.12) para gerenciar o \textit{pipeline}. Para a geração, usa-se a interface de programação (API) do LLM gerador, o Gemini 3.8 Flash (identificador \texttt{gemini-3.8-flash}), com coleta prevista para maio de 2027. Se essa versão for descontinuada antes da coleta, será usada a sucessora estável indicada pelo fornecedor, e o identificador efetivamente usado será registrado. Recusas do modelo, se ocorrerem, serão registradas e tratadas como dado perdido, sem troca automática para outro modelo. Para a avaliação pelo comitê de juízes, usam-se as APIs dos três modelos que compõem o comitê de juízes: Claude Haiku 5.5 (\texttt{claude-haiku-5-5}), GPT-6 Luna (\texttt{gpt-6-luna}) e DeepSeek Flash (\texttt{deepseek-flash}, que corresponde ao DeepSeek-V4.1-Flash). O método de avaliação, com juízes em comitê e a regra de decisão, segue \citeonline{wang2025}, mas o comitê é diferente: os autores usaram o GPT-4o, o Claude 3.5 Sonnet e o Gemini 2 Flash. Aqui, o comitê mantém três juízes de fornecedores diferentes, com modelos da Anthropic (Claude), da OpenAI (GPT) e da DeepSeek. O Gemini saiu do comitê por ser o gerador, o que evita que um juiz avalie texto gerado por ele mesmo, e o DeepSeek entra no lugar dele, mantendo três fornecedores diferentes e reduzindo o risco de os juízes compartilharem o mesmo viés. Foram escolhidos os modelos de menor custo de cada fornecedor, porque julgar se um objetivo foi coberto é uma tarefa mais simples que gerar os CA e porque a regra de decisão exige a concordância dos três. Os identificadores serão confirmados antes da coleta; se algum modelo for descontinuado, será usado o sucessor estável indicado pelo fornecedor, e o identificador efetivamente usado será registrado;
 
     \item \textbf{\textit{Templates} de \textit{prompt}}: O \textit{template} de \textit{prompt} é padronizado e fixo, baseado na estrutura Urial \cite{wang2025}. Ele define o papel da IA, as regras de sintaxe \textit{Gherkin} e tem lacunas para incluir a história de usuário (\texttt{\{INPUT\_USER\_STORY\}}) e o contexto recuperado (\texttt{\{INPUT\_BACKGROUND\}}). No tratamento sem RAG, o espaço para contexto fica em branco, enquanto no tratamento com RAG ele é preenchido com os cinco parágrafos e as cinco telas recuperados;
 
-    \item \textbf{Scripts de Automação e Recuperação}: \textit{Scripts} para dividir a documentação em parágrafos e pontuá-los com o ICRALM (Llama-3.2-3B-Instruct), codificar as telas com o DSE (\texttt{Tevatron/dse-phi3-docmatix-v2}), selecionar os cinco parágrafos e as cinco telas de cada história e fazer as chamadas ao LLM gerador de maneira pareada para cada história de usuário, respeitando a ordem aleatória do desenho de comparação pareada;
+    \item \textbf{\textit{Scripts} de Automação e Recuperação}: \textit{Scripts} para dividir a documentação em parágrafos e pontuá-los com o ICRALM (Llama-3.2-3B-Instruct), codificar as telas com o DSE (\texttt{Tevatron/dse-phi3-docmatix-v2}), selecionar os cinco parágrafos e as cinco telas de cada história e fazer as chamadas ao LLM gerador de maneira pareada para cada história de usuário, respeitando a ordem aleatória do desenho de comparação pareada;
 
-    \item \textbf{Scripts de Avaliação e Análise Estatística}: \textit{Scripts} em Python para rodar o algoritmo de julgamento por LLMs juízes, enviando ao comitê de juízes cada objetivo atômico $T_i$ e a resposta gerada, coletando o parecer individual de cada juiz (total, parcial ou nenhuma), computando as métricas de Acc@Hit, Acc@Cor e similaridade semântica, e conduzindo o teste de normalidade e os testes de hipóteses (Shapiro-Wilk, teste $t$ pareado e Wilcoxon), com ajuste de Holm dos valores-p das duas hipóteses;
+    \item \textbf{\textit{Scripts} de Avaliação e Análise Estatística}: \textit{Scripts} em Python para rodar o algoritmo de julgamento por LLMs juízes, enviando ao comitê de juízes cada objetivo atômico $T_i$ e a resposta gerada, coletando o parecer individual de cada juiz (total, parcial ou nenhuma), computando as métricas de Acc@Hit, Acc@Cor e similaridade semântica, e conduzindo o teste de normalidade e os testes de hipóteses (Shapiro-Wilk, teste $t$ pareado e Wilcoxon), com ajuste de Holm dos valores-p das duas hipóteses;
     
 
-    \item \textbf{Behave}: Framework Python para BDD utilizado para verificar a sintaxe correta dos arquivos \textit{Gherkin}, tanto os critérios do MeasureSoftGram convertidos para esta sintaxe quanto os cenários gerados pelos modelos nos dois tratamentos. Os resultados dessa verificação são armazenados de forma independente da avaliação de acurácia, realizada com base no conteúdo dos critérios.
+    \item \textbf{Behave}: \textit{Framework} Python para BDD utilizado para verificar a sintaxe correta dos arquivos \textit{Gherkin}, tanto os critérios do MeasureSoftGram convertidos para esta sintaxe quanto os cenários gerados pelos modelos nos dois tratamentos. Os resultados dessa verificação são armazenados de forma independente da avaliação de acurácia, realizada com base no conteúdo dos critérios.
 \end{itemize}
 
 \subsection{Procedimento de aplicação dos instrumentos}
@@ -374,7 +374,7 @@ O método de utilização dos instrumentos é o plano de execução passo a pass
 \subsection{Validade do experimento}
 \label{sec:validade}
 
-Seguindo as diretrizes dos protocolos de Engenharia de Software Experimental, o planejamento do experimento deve reconhecer ativamente as ameaças potenciais à validade dos resultados e estabelecer estratégias de mitigação para cada classe.
+Seguindo as diretrizes dos protocolos de Engenharia de \textit{Software} Experimental, o planejamento do experimento deve reconhecer ativamente as ameaças potenciais à validade dos resultados e estabelecer estratégias de mitigação para cada classe.
 
 \subsubsection*{Validade de construto}
 
@@ -442,7 +442,7 @@ A validade interna é o grau de confiabilidade com que se pode dizer que os efei
 
 \subsubsection*{Validade externa}
 
-A validade externa refere-se à possibilidade de generalizar os resultados para outros contextos, modelos e sistemas de software.
+A validade externa refere-se à possibilidade de generalizar os resultados para outros contextos, modelos e sistemas de \textit{software}.
 
 \begin{itemize}
     \item \textbf{Ameaça}: a amostra foi definida por conveniência e consiste em 31 histórias de usuário ($N = 31$), provenientes de apenas dois projetos acadêmicos de uma mesma disciplina, o que pode restringir a generalização dos resultados para projetos de grande porte, sistemas em produção ou com padrões de documentação distintos.
@@ -470,7 +470,7 @@ A validade de conclusão refere-se à relação estatística entre a variável i
 Além da verificação das hipóteses primárias que dizem respeito à taxa de cobertura (Acc@Hit e Acc@Cor), será feito um estudo descritivo e exploratório, sem testes de hipóteses, com o objetivo de dar uma visão geral da estrutura dos critérios gerados e dos tipos de erros mais comuns em cada tratamento:
 
 \begin{enumerate}
-    \item \textbf{Similaridade Semântica Vetorial}: similaridade de cosseno entre os \textit{embeddings} dos critérios em \textit{Gherkin} gerados e os critérios do gabarito da história de usuário correspondente \cite{wang2025}. Os \textit{embeddings} serão gerados pelo modelo SBERT \texttt{paraphrase-multilingual-MiniLM-L12-v2} \cite{reimers2019}, versão multilíngue do modelo usado por \citeonline{wang2025} na recuperação, escolhida porque os critérios do MeasureSoftGram estão em português e os do CAPJu, em inglês. Esta medida será apresentada descritivamente (média e mediana por tratamento), sem hipótese estatística associada, pois a análise estatística de medidas automáticas não considera o contexto dos critérios \cite{wang2025};
+    \item \textbf{Similaridade Semântica Vetorial}: similaridade de cosseno entre os \textit{embeddings} dos critérios em \textit{Gherkin} gerados e os critérios do gabarito da história de usuário correspondente \cite{wang2025}. Os \textit{embeddings} serão gerados pelo modelo SBERT \texttt{paraphrase-multilingual-MiniLM-L12-v2} \cite{reimers2019}, versão multilíngue do modelo usado por \citeonline{wang2025} na recuperação, escolhida porque os critérios do MeasureSoftGram estão em português e os do CAPJu, em inglês. Esta medida será apresentada descritivamente (média e mediana por tratamento), sem hipótese estatística associada, pois, em \citeonline{wang2025}, as medidas automáticas não bastaram para distinguir as configurações de geração;
 
     \item \textbf{Métricas Estatísticas e Lexicais Secundárias}: Para avaliar a sobreposição sintática e a similaridade estrutural entre os critérios em \textit{Gherkin} gerados e o gabarito de referência, serão calculadas as seguintes métricas automáticas quantitativas \cite{wang2025}:
     \begin{itemize}

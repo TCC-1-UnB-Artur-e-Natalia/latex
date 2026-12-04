@@ -5,7 +5,7 @@ O ponto de partida deste trabalho foi uma pergunta prática: até que ponto um L
 
 \section{Atividades concluídas}
 
-A Tabela~\ref{tab:atividades-concluidas} retoma as atividades previstas no cronograma da primeira etapa (Seção~\ref{sec:cronograma}) e mostra a situação de cada uma. Com elas, os dois primeiros objetivos específicos foram cumpridos: a revisão estruturada caracterizou a literatura (Capítulo~\ref{cap:revisao}), e o estudo experimental foi planejado (Capítulo~\ref{cap:planejamento}). O terceiro objetivo já começou a ser atendido, com a escolha dos projetos MeasureSoftGram e CAPJu, de onde virão as histórias de usuário e os critérios de aceitação do gabarito.
+A Tabela~\ref{tab:atividades-concluidas} retoma as atividades previstas no cronograma da primeira etapa (Seção~\ref{sec:cronograma}) e mostra a situação de cada uma. Com elas, os dois primeiros objetivos específicos foram cumpridos: a revisão estruturada caracterizou a literatura (Capítulo~\ref{cap:revisao}), e o estudo experimental foi planejado (Capítulo~\ref{cap:planejamento}). O terceiro objetivo já começou a ser atendido: os projetos MeasureSoftGram e CAPJu foram escolhidos, e deles foram selecionadas as 31 histórias de usuário da amostra (Tabela~\ref{tab:selecao-amostra}), cujos critérios de aceitação formam o gabarito.
 
 \begin{table}[H]
   \centering
@@ -30,15 +30,15 @@ A Tabela~\ref{tab:atividades-concluidas} retoma as atividades previstas no crono
 
 \section{Resultados obtidos}
 
-A revisão mostrou um campo novo e ainda pouco consolidado. Nenhum dos 25 estudos incluídos é anterior a 2024, e 80\% foram publicados a partir de 2025. A maioria nasceu no meio acadêmico, e só 20\% usam dados e profissionais da indústria. Na prática, gerar CA com LLMs ainda significa, na maior parte dos casos, escrever um bom \textit{prompt} para um modelo da família GPT, presente em 79\% dos estudos. Recuperar contexto do projeto ou mostrar telas ao modelo são recursos que aparecem em poucos trabalhos.
+A revisão mostrou um campo novo e ainda pouco consolidado. Nenhum dos 25 estudos incluídos é anterior a 2024, e 80\% foram publicados a partir de 2025. A maioria nasceu no meio acadêmico, e só 20\% usam dados e profissionais da indústria. Na prática, gerar CA com LLMs ainda significa, na maior parte dos casos, escrever um bom \textit{prompt} para um modelo da família GPT, usado por 19 dos 24 estudos que geram CA (79\%). Recuperar contexto do projeto ou mostrar telas ao modelo são recursos que aparecem em poucos trabalhos.
 
-O que mais chamou atenção, porém, foi a forma de avaliar. A maior parte dos estudos depende do julgamento de pessoas, poucos comparam os critérios gerados com um gabarito, e apenas 2 dos 25 seguem de fato uma estratégia empírica no sentido de \citeonline[seções~2.6 e 2.8]{wohlin2024}. Os próprios autores reconhecem a dificuldade de generalizar os resultados, que é a limitação mais citada. Também são raros os estudos que medem o efeito de dar contexto ao modelo: em \citeonline{wang2025}, a comparação com e sem RAG existe, mas aparece como um detalhe da avaliação de uma arquitetura maior.
+O que mais chamou atenção, porém, foi a forma de avaliar. O tipo de avaliação mais usado é o julgamento de pessoas, presente em 8 dos 24 estudos, poucos comparam os critérios gerados com um gabarito, e apenas 2 dos 25 seguem de fato uma estratégia empírica no sentido de \citeonline[seções~2.6 e 2.8]{wohlin2024}. Os próprios autores reconhecem a dificuldade de generalizar os resultados, que é a limitação mais citada. Também são raros os estudos que medem o efeito de dar contexto ao modelo: em \citeonline{wang2025}, a comparação com e sem RAG existe, mas aparece como um detalhe da avaliação de uma arquitetura maior.
 
 Foi justamente essa lacuna que deu forma ao planejamento. Em vez de propor uma nova arquitetura, este trabalho isola uma única pergunta: o RAG faz diferença? Cada história de usuário passará pelos dois tratamentos, com e sem RAG, e a acurácia será medida pelo Acc@Hit e pelo Acc@Cor, a partir dos objetivos de teste atômicos do gabarito e do julgamento de três LLMs, como em \citeonline{wang2025}. A diferença entre os tratamentos será verificada por um teste pareado, ao nível de significância de 5\%.
 
 \section{Próximos passos}
 
-Antes de executar o estudo, ainda há decisões a fechar no planejamento, como o modelo que vai gerar os cenários. Resolvidas essas questões, a segunda etapa segue o roteiro do Capítulo~\ref{cap:planejamento}: montar a base de conhecimento e o gabarito, executar os dois tratamentos, submeter os cenários ao comitê de juízes, analisar os resultados e, por fim, responder à questão que motivou o trabalho.
+A segunda etapa segue o roteiro do Capítulo~\ref{cap:planejamento}: montar a base de conhecimento e o gabarito, executar os dois tratamentos, submeter os cenários ao comitê de juízes, analisar os resultados e, por fim, responder à questão que motivou o trabalho.
 
 \section{Cronograma da segunda etapa}
 

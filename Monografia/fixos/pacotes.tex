@@ -37,3 +37,12 @@
 \usepackage{ulem}
 \usepackage{xcolor}
 \usepackage{soulutf8}
+
+% O estilo abntex2-alf escapa "_" como "\_" nas URLs, o que quebra os links
+% (ex.: repositórios com sublinhado no nome). Aqui o \_ volta a ser "_".
+\makeatletter
+\AtBeginDocument{%
+  \let\abnt@urloriginal\url
+  \renewcommand{\url}[1]{\begingroup\def\_{\string_}\edef\abnt@urlarg{#1}\expandafter\endgroup\expandafter\abnt@urloriginal\expandafter{\abnt@urlarg}}%
+}
+\makeatother

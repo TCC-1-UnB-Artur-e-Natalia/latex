@@ -97,15 +97,22 @@ Dispon{\'\i}vel em: \url{https://www.scopus.com}. Acesso em: 5 nov. 2026.}
 {FGA-EPS-MDS. \emph{{2023-1-CAPJu-Doc}}. 2023.
 Reposit{\'o}rio GitHub.
 Dispon{\'\i}vel em: \url{https://github.com/fga-eps-mds/2023-1-CAPJu-Doc}.
-  Acesso em: 17 nov. 2026.}
+  Acesso em: 1 dez. 2026.}
 
 \bibitem[FGA-EPS-MDS 2026]{measuresoftgram2026doc}
 \abntrefinfo{FGA-EPS-MDS}{FGA-EPS-MDS}{2026}
 {FGA-EPS-MDS. \emph{{2026.2-MeasureSoftGram-DOC}}. 2026.
 Reposit{\'o}rio GitHub.
 Dispon{\'\i}vel em:
-  \url{https://github.com/fga-eps-mds/2026.2-MeasureSoftGram-DOC}. Acesso em:
-  17 nov. 2026.}
+  \url{https://github.com/fga-eps-mds/2026.2-MeasureSoftGram-DOC}. Acesso em: 1
+  dez. 2026.}
+
+\bibitem[Fritz, Morris e Richler 2012]{fritz2012}
+\abntrefinfo{Fritz, Morris e Richler}{FRITZ; MORRIS; RICHLER}{2012}
+{FRITZ, C.~O.; MORRIS, P.~E.; RICHLER, J.~J. Effect size estimates: current
+  use, calculations, and interpretation.
+\emph{Journal of Experimental Psychology: General}, v.~141, n.~1, p. 2--18,
+  2012.}
 
 \bibitem[Hassani, Sabetzadeh e Amyot 2026]{hassani2026}
 \abntrefinfo{Hassani, Sabetzadeh e Amyot}{HASSANI; SABETZADEH; AMYOT}{2026}
@@ -270,7 +277,7 @@ Dispon{\'\i}vel em: \url{https://dannorth.net/blog/introducing-bdd/}. Acesso
 {SORTE, G. F.~B.; OLIVEIRA, L. d.~A. \emph{{Gustavo-e-Leandro\_TCC}}. 2026.
 Reposit{\'o}rio GitHub.
 Dispon{\'\i}vel em: \url{https://github.com/gustavofbs/Gustavo-e-Leandro\_TCC}.
-  Acesso em: 17 nov. 2026.}
+  Acesso em: 2 dez. 2026.}
 
 \bibitem[Spijkman et al. 2025]{spijkman2025}
 \abntrefinfo{Spijkman et al.}{SPIJKMAN et al.}{2025}
@@ -290,6 +297,16 @@ Dispon{\'\i}vel em: \url{https://github.com/gustavofbs/Gustavo-e-Leandro\_TCC}.
 {VASWANI, A. et al. Attention is all you need. In:  \emph{31st Conference on
   Neural Information Processing Systems (NIPS 2017)}. Long Beach: [s.n.], 2017.
   Disponível em: arXiv:1706.03762v7.}
+
+\bibitem[Wang 2025]{wang2025repo}
+\abntrefinfo{Wang}{WANG}{2025}
+{WANG, F.
+  \emph{{Multi\_Modal\_Requirements\_Data\_based\_Acceptance\_Criteria\_Generation\_using\_LLMs}:
+  artefact repository of {RAGcceptance M2RE}}. 2025.
+Reposit{\'o}rio GitHub.
+Dispon{\'\i}vel em:
+  \url{https://github.com/fanyuuwang/Multi\_Modal\_Requirements\_Data\_based\_Acceptance\_Criteria\_Generation\_using\_LLMs}.
+  Acesso em: 2 dez. 2026.}
 
 \bibitem[Wang et al. 2025]{wang2025}
 \abntrefinfo{Wang et al.}{WANG et al.}{2025}
