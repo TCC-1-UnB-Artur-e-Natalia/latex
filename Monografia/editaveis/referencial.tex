@@ -17,7 +17,7 @@ O desenvolvimento de \textit{software} depende de pessoas, processos e ferrament
   \item \textbf{Experimento:} é uma investigação formal e controlada, em que um ou mais fatores são manipulados e os demais são mantidos fixos. Os tratamentos são atribuídos aos sujeitos de forma aleatória, e o efeito da manipulação é medido e analisado estatisticamente. Quando a atribuição aleatória não é possível, fala-se em quase-experimento \cite[cap.~6, Def.~6.1 e 6.2]{wohlin2024}.
 \end{itemize}
 
-Neste trabalho, são usadas principalmente duas dessas abordagens: a revisão estruturada da literatura (Capítulo~\ref{cap:revisao}), baseada no protocolo de revisão sistemática, que caracteriza o que já foi publicado sobre a geração de CA com LLMs; e o quase-experimento planejado no Capítulo~\ref{cap:planejamento}, que compara a geração de cenários em \textit{Gherkin} com e sem a recuperação de contexto do projeto. As subseções a seguir apresentam a abordagem usada para definir o objetivo do trabalho e os fundamentos da revisão e do quase-experimento.
+Neste trabalho, são usadas principalmente duas dessas abordagens: a revisão estruturada da literatura (Capítulo~\ref{cap:revisao}), baseada no protocolo de revisão sistemática, que caracteriza o que já foi publicado sobre a geração de CA com LLMs; e o experimento planejado no Capítulo~\ref{cap:planejamento}, que compara a geração de cenários em \textit{Gherkin} com e sem a recuperação de contexto do projeto. As subseções a seguir apresentam a abordagem usada para definir o objetivo do trabalho e os fundamentos da revisão e do experimento.
 
 \subsection{Paradigma GQM}
 \label{sec:ref-gqm}
@@ -30,7 +30,7 @@ O \textit{Goal Question Metric} (GQM) parte do princípio de que a medição dev
   \item \textbf{Quantitativo (métrica):} a cada questão é associado um conjunto de dados que permite respondê-la de forma quantitativa.
 \end{itemize}
 
-\citeonline[seções~3.5.3 e 8.1]{wohlin2024} adotam essa ideia na definição de experimentos, por meio de um modelo de objetivo com cinco partes: analisar \textit{<objeto de estudo>}, com o propósito de \textit{<propósito>}, com respeito a \textit{<foco de qualidade>}, do ponto de vista de \textit{<perspectiva>}, no contexto de \textit{<contexto>}. Esse modelo foi usado para definir o objetivo deste trabalho (Tabela~\ref{tab:gqm}) e é retomado na definição do quase-experimento.
+\citeonline[seções~3.5.3 e 8.1]{wohlin2024} adotam essa ideia na definição de experimentos, por meio de um modelo de objetivo com cinco partes: analisar \textit{<objeto de estudo>}, com o propósito de \textit{<propósito>}, com respeito a \textit{<foco de qualidade>}, do ponto de vista de \textit{<perspectiva>}, no contexto de \textit{<contexto>}. Esse modelo foi usado para definir o objetivo deste trabalho (Tabela~\ref{tab:gqm}) e é retomado na definição do experimento.
 
 \subsection{Revisão estruturada da literatura}
 \label{sec:ref-rsl}
@@ -41,10 +41,10 @@ Para formular as questões e a busca, \citeonline{kitchenham2007} recomendam a e
 
 Neste trabalho, chama-se revisão estruturada a revisão que segue as etapas propostas por \citeonline{kitchenham2007}, com protocolo, questões de pesquisa, \textit{string} de busca, critérios de seleção e formulário de extração, mas sem algumas etapas formais da revisão sistemática, como a avaliação da qualidade de cada estudo por meio de um \textit{checklist}. O protocolo adotado é descrito no Capítulo~\ref{cap:revisao}.
 
-\subsection{Experimento e quase-experimento}
+\subsection{Experimento}
 \label{sec:ref-experimento}
 
-\citeonline[seção~6.3]{wohlin2024} propõem um processo para conduzir experimentos que serve tanto para experimentos propriamente ditos quanto para quase-experimentos, frequentes na engenharia de \textit{software} quando não é possível obter amostras aleatórias. O processo tem cinco atividades:
+\citeonline[seção~6.3]{wohlin2024} propõem um processo para conduzir experimentos que segue a seguinte estrutura:
 
 \begin{itemize}
   \item \textbf{Escopo:} o escopo do experimento é definido em termos de problema, objetivo e metas, com o modelo de objetivo apresentado na Seção~\ref{sec:ref-gqm};
@@ -55,8 +55,6 @@ Neste trabalho, chama-se revisão estruturada a revisão que segue as etapas pro
 \end{itemize}
 
 O processo não é sequencial em todas as etapas: é possível voltar e refinar o escopo e o planejamento, mas não depois que a operação começa, pois os sujeitos já foram influenciados pelo experimento \cite[seção~6.3]{wohlin2024}.
-
-A diferença entre experimento e quase-experimento está na aleatorização. Ela pode faltar na atribuição dos tratamentos aos sujeitos \cite[cap.~6, Def.~6.2]{wohlin2024} ou na seleção dos sujeitos ou dos objetos do estudo \cite[seção~8.1]{wohlin2024}. Este trabalho se enquadra no segundo caso: todas as histórias de usuário recebem os dois tratamentos, mas vêm de projetos escolhidos por terem cenários BDD de referência, e não sorteados de uma população. O planejamento do quase-experimento segue as atividades de escopo e planejamento descritas acima e é apresentado no Capítulo~\ref{cap:planejamento}.
 
 \section{Métodos ágeis e engenharia de requisitos ágil}
 \label{sec:ageis}
@@ -80,7 +78,7 @@ No Scrum, método ágil para o gerenciamento de projetos, essas histórias comp�
 \section{Histórias de usuário e critérios de aceitação}
 \label{sec:hu-ca}
 
-A documentação das histórias de usuário e seus critérios de aceitação é o artefato central deste trabalho: a história é a entrada da geração, e os critérios de aceitação escritos em formato BDD são a saída avaliada no quase-experimento.
+A documentação das histórias de usuário e seus critérios de aceitação é o artefato central deste trabalho: a história é a entrada da geração, e os critérios de aceitação escritos em formato BDD são a saída avaliada no experimento.
 
 Uma história de usuário descreve uma funcionalidade que tem valor para quem usa ou para quem adquire o sistema \cite{cohn2004}. Ela tem três aspectos, que Ron Jeffries chamou de cartão (\textit{Card}), conversa (\textit{Conversation}) e confirmação (\textit{Confirmation}): uma descrição escrita, usada no planejamento e como lembrete; as conversas em que os detalhes são definidos; e os testes que registram esses detalhes e permitem saber quando a história está concluída \cite{cohn2004}. Um formato conhecido vem da empresa Connextra: ``eu, como (papel), quero (função) para que (valor de negócio)'' \cite[p.~81, tradução nossa]{cohn2004}, como em ``como servidor do tribunal, quero cadastrar um processo para acompanhar seu andamento''.
 
@@ -104,7 +102,7 @@ Três conceitos aparecem juntos neste trabalho e precisam ser separados. O BDD �
 \section{Modelos de linguagem de grande porte}
 \label{sec:llm}
 
-Os modelos de linguagem de grande porte (LLMs) são a intervenção estudada na revisão e o instrumento de geração do quase-experimento. Um modelo de linguagem define uma distribuição de probabilidade sobre sequências de \textit{tokens}, em geral pela previsão do próximo \textit{token} a partir dos anteriores, e costuma ser implementado com uma rede de transformadores (\textit{transformer}) \cite{ram2023}. Proposta por \citeonline{vaswani2017}, a rede de transformadores se baseia apenas em mecanismos de atenção, que relacionam as posições de uma sequência para representá-la e permitem paralelizar o treinamento. Na geração, o modelo é autorregressivo: produz um símbolo por vez a partir dos que já gerou \cite{vaswani2017}.
+Os modelos de linguagem de grande porte (LLMs) são a intervenção estudada na revisão e o instrumento de geração do experimento. Um modelo de linguagem define uma distribuição de probabilidade sobre sequências de \textit{tokens}, em geral pela previsão do próximo \textit{token} a partir dos anteriores, e costuma ser implementado com uma rede de transformadores (\textit{transformer}) \cite{ram2023}. Proposta por \citeonline{vaswani2017}, a rede de transformadores se baseia apenas em mecanismos de atenção, que relacionam as posições de uma sequência para representá-la e permitem paralelizar o treinamento. Na geração, o modelo é autorregressivo: produz um símbolo por vez a partir dos que já gerou \cite{vaswani2017}.
 
 Esses modelos são pré-treinados com grandes volumes de texto por aprendizado autossupervisionado, que permite adquirir representações gerais da linguagem sem dados rotulados \cite{cheng2026}. No processamento de linguagem natural, área a que os LLMs pertencem, o caminho usual era pré-treinar o modelo e depois ajustá-lo a cada tarefa com milhares de exemplos. \citeonline{brown2020} mostraram que, com o aumento de escala, um modelo de 175 bilhões de parâmetros, o GPT-3, executa tarefas novas sem esse ajuste, apenas com instruções e exemplos escritos no texto de entrada. Essa forma de uso é a base das estratégias de \textit{prompt} (Seção~\ref{sec:tecnicas-llm}).
 
