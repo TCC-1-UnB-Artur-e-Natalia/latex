@@ -9,7 +9,7 @@
 De acordo com o levantamento bibliográfico (Capítulo~\ref{cap:revisao}), o RAG tem sido utilizado para elaborar histórias de usuário e critérios de aceitação (CA) \cite{rawson2025, rawson2025framework, rotar2025}. Entretanto, observou-se que poucos estudos comparam a geração com e sem RAG, como o de \citeonline{wang2025}, cujos critérios seguem a estrutura Dado-Quando-Então (\textit{Given-When-Then}), que os autores chamam de \textit{Gherkin}.
 
 
-Sendo assim, o objetivo deste trabalho é testar de forma empírica se existe diferença estatisticamente significativa entre a acurácia dos CA em formato \textit{Gherkin} gerados com e sem RAG.
+Sendo assim, o objetivo deste trabalho é testar de forma empírica se existe diferença estatisticamente significativa entre a acurácia dos CAs escrtio em formato \textit{Gherkin} gerados com e sem RAG.
 
 \subsection{Questão de pesquisa}
 \label{sec:quest-de-pesq}
@@ -39,7 +39,9 @@ Este trabalho se fundamenta em dois tipos de estudos: as referências metodológ
 
 A referência metodológica utilizada foi o trabalho de \citeonline[seção~6.3]{wohlin2024}, que propõe uma estrutura para o processo experimental na Engenharia de \textit{Software}, e que serviu como guia para a escolha do delineamento experimental, a formulação de hipóteses, a escolha de testes estatísticos e a discussão de ameaças à validade. Para a definição da pergunta de pesquisa específica e suas métricas a partir do objetivo proposto, utilizou-se a abordagem GQM \cite{basili1994}.
 
-O trabalho de \citeonline{wang2025} propôs a arquitetura RAGcceptance M2RE para a elaboração de CA, que integra a recuperação de dados textuais e visuais, e que foi avaliada também em um estudo de ablação: os autores retiraram a recuperação do \textit{pipeline} e compararam os resultados, para medir quanto ela contribui. Esse trabalho serviu como base para a adaptação do \textit{pipeline} de recuperação e geração, o modelo de \textit{prompt}, a decomposição do gabarito \textit{ground truth} em objetivos atômicos e o comitê de LLMs avaliadores.
+O trabalho de \citeonline{wang2025} propôs a arquitetura RAGcceptance M2RE para a elaboração de CA, que integra a recuperação de dados textuais e visuais, e que foi avaliada também em um estudo de \textcolor{red}{ablação} \todo[color=yellow, size=\tiny]{O que é ablação?}: os autores retiraram a recuperação do \textit{pipeline} e compararam os resultados, para medir quanto ela contribui. Esse trabalho serviu como base para a adaptação do \textit{pipeline} de recuperação e geração, o modelo de \textit{prompt}, a decomposição do gabarito \textit{ground truth} em objetivos atômicos e o comitê de LLMs avaliadores.
+
+
 
 Diferentemente daquele estudo, em que o contraste entre o uso ou não de RAG faz parte da validação da proposta, aqui o RAG é o único fator experimental. O modelo, \textit{prompt}, parâmetros de geração e base de conhecimento são fixos, e o contraste entre os tratamentos é testado via um teste de hipóteses para amostras pareadas.
 
@@ -55,7 +57,7 @@ O experimento será realizado no contexto de dois projetos de aplicações \text
 
 Além do repositório original do CAPJu \cite{capju2023doc}, será usado o repositório do Trabalho de Conclusão de Curso de Gustavo França Boa Sorte e Leandro de Almeida Oliveira \cite{capju2026cenarios}. Nele estão os cenários em \textit{Gherkin} que esses autores escreveram a partir das histórias de usuário do CAPJu, um para cada CA da \textit{issue}. Como o objetivo deles era gerar testes automatizados com a ferramenta Cypress Copilot, os cenários trazem informações que só servem para executar o teste: o endereço da aplicação, as credenciais de teste, seletores CSS e tempos de espera. Os cenários também foram ajustados várias vezes, até que o teste gerado rodasse sem erros \cite{capju2026cenarios}. Mais adiante, nesta seção, descreve-se como esses elementos serão tratados.
 
-Esses projetos foram escolhidos porque registram histórias de usuário com CA e permitem rastrear de onde vieram esses critérios. A Tabela~\ref{tab:origem-gabarito} mostra, para cada projeto, quem escreveu os CA usados como gabarito e em que documento eles estão. Este trabalho não verifica se esses CA foram validados por usuários ou pelo \textit{Product Owner} (PO), o que é discutido como ameaça na Seção~\ref{sec:validade}. Trata-se de uma amostragem por conveniência.
+Esses projetos foram escolhidos por conveniência, porque registram histórias de usuário com CA e permitem rastrear de onde vieram esses critérios. A Tabela~\ref{tab:origem-gabarito} mostra, para cada projeto, quem escreveu os CA usados como gabarito e em que documento eles estão. Este trabalho não verifica se esses CA foram validados por usuários ou pelo \textit{Product Owner} (PO), o que é discutido como ameaça na Seção~\ref{sec:validade}. Trata-se de uma amostragem por conveniência.
 
 \begin{table}[H]
   \centering
@@ -71,11 +73,19 @@ Esses projetos foram escolhidos porque registram histórias de usuário com CA e
   \fonte{Autores, a partir de \citeonline{measuresoftgram2026doc}, \citeonline{capju2023doc} e \citeonline{capju2026cenarios}}
 \end{table}
 
+\textbf{Tipo de estudo} quase-experimento orientado à tecnologia, sem seres humanos. A amostra é por conveniência, não aleatória. Por simplicidade, o texto o chama de "experimento"
+
+
 \textbf{Unidades experimentais:} histórias de usuário dos dois projetos, submetidas aos tratamentos com e sem RAG para a geração de CA em formato \textit{Gherkin}.
 
 \textbf{População:} histórias de usuário de aplicações \textit{web} desenvolvidas com métodos ágeis que possuam documentação de domínio e CA definidos.
 
+\todo[inline, color=pink]{Confesso que estou incomodado com essa população. Penso ser mais adequado definir a população em relação ao que existe na organização da disciplina. Trata-se de uma espécia de subconjunto do que estamos definindo como população.  }
+
+
 \textbf{Amostra:} 31 histórias de usuário, 13 do MeasureSoftGram e 18 do CAPJu, escolhidas pelas etapas da Tabela~\ref{tab:selecao-amostra}. Só entram histórias de usuário. Tarefas, defeitos e épicos ficam de fora, mesmo quando têm cenários Dado-Quando-Então, porque não há neles uma história para entregar ao gerador. A lista final das histórias ficará no repositório de artefatos do trabalho.
+
+\todo[inline, color=pink]{Por que vocês decidiram tirar as que estavam lista? Conversamos sobre o risco do viés ser baixo. o N=50 já era pequeno. Penso que perdermos mais com a diminuição do N do que com o viés. Justifiquem conforme conversamos}
 
 \begin{table}[H]
   \centering
@@ -113,7 +123,7 @@ Os CA utilizados como gabarito em cada projeto serão decompostos em objetivos d
 \label{sec:variaveis}
 
 \subsubsection*{Fator experimental}
-O experimento apresenta apenas um fator: \textbf{Uso do RAG para a geração de CA no \textit{Gherkin}}. O fator possui dois níveis (tratamentos) relativos a duas configurações do mesmo \textit{pipeline} de geração.
+O experimento apresenta apenas um fator: \textbf{o contexto fornecido ao gerador de CA em formato \textit{Gherkin}}. O fator possui dois níveis (tratamentos) relativos a duas configurações do mesmo \textit{pipeline} de geração.
 
 \begin{enumerate} 
     \item \textbf{Sem RAG}: o modelo é fornecido com o \textit{prompt} padronizado e com a história de usuário; 
@@ -124,9 +134,14 @@ Nos dois tratamentos, o modelo recebe como história de usuário o título e a s
 
 O \textit{pipeline} será de implementação própria, baseado na arquitetura RAGcceptance~M2RE \cite{wang2025}, e será segmentado em duas partes: recuperação e geração. O \textit{prompt} será elaborado a partir da estrutura Urial, que em \citeonline{wang2025} teve o melhor Acc@Hit (o melhor Acc@Cor foi o da estrutura APEER) e foi a usada pelos autores na variação sem RAG, o que mantém a comparação com o estudo-base. A estrutura consiste em um \textit{template} fixo com campos para a história de usuário e para o contexto do projeto.
 
-A parte da recuperação apresentará dois módulos: a recuperação textual (T-RAG) e a recuperação visual (V-RAG) \cite{wang2025}. Na recuperação textual, a documentação é dividida em parágrafos, e um modelo de linguagem menor, o Llama-3.2-3B-Instruct, dá a cada parágrafo uma nota pela probabilidade de gerar a história de usuário (título e descrição) a partir dele, conforme o método ICRALM \cite{ram2023}. Os cinco parágrafos com as maiores notas são selecionados. Na recuperação visual, as telas da interface (quadros de protótipo e imagens das \textit{issues}, Seção~\ref{sec:instrumentacao}) são codificadas pelo DSE (modelo \texttt{Tevatron/dse-phi3-docmatix-v2}), e as cinco mais próximas da história, pela similaridade de cosseno, são selecionadas \cite{wang2025}. No tratamento com RAG, o campo de contexto do \textit{template} será preenchido com as informações e com as imagens recuperadas. No tratamento sem RAG, este campo ficará vazio, enquanto os outros elementos do \textit{template} não serão alterados.
+A parte da recuperação apresentará dois módulos: a recuperação textual (T-RAG) e a recuperação visual (V-RAG) \cite{wang2025}. Na recuperação textual, a documentação é dividida em parágrafos, e um modelo de linguagem menor, o Llama-3.2-3B-Instruct, dá a cada parágrafo uma nota pela probabilidade de gerar a história de usuário (título e descrição) a partir dele, conforme o método ICRALM \cite{ram2023}. Os cinco parágrafos com as maiores notas são selecionados. Na recuperação visual, as telas da interface (quadros de protótipo e imagens das \textit{issues}, Seção~\ref{sec:instrumentacao}) são codificadas pelo DSE (\textcolor{red}{modelo} \todo[color=yellow, size=\tiny]{Inserir uma nota de rodapé com a url de acesso ao modelo.} \texttt{Tevatron/dse-phi3-docmatix-v2}), e as cinco mais próximas da história, pela similaridade de cosseno, são selecionadas \cite{wang2025}. No tratamento com RAG, o campo de contexto do \textit{template} será preenchido com as informações e com as imagens recuperadas. No tratamento sem RAG, este campo ficará vazio, enquanto os outros elementos do \textit{template} não serão alterados.
 
-Os dois tratamentos irão utilizar o mesmo modelo de linguagem para a geração, o Gemini 3.8 Flash (identificador \texttt{gemini-3.8-flash}), que aceita texto e imagem e é da mesma família do gerador com melhor desempenho em \citeonline{wang2025}, o Gemini 2 Flash. Os dois tratamentos usam também o mesmo modelo de \textit{prompt}. O modelo ignora parâmetros de amostragem, como a temperatura, de modo que a configuração de raciocínio padrão é mantida e registrada, e a variação entre execuções é tratada como ameaça à validade interna (Seção~\ref{sec:validade}). O gerador não integra o comitê de juízes, o que evita que um juiz avalie texto gerado por ele mesmo. Dessa forma, a única diferença entre os tratamentos será o conteúdo do campo de contexto.
+\todo[inline, color=pink]{Precisao explicar brevemente o modelo Tevatron/dse-phi3-docmatix-v2 e por que ele foi escolhido.}
+
+
+
+
+Os dois tratamentos irão utilizar o mesmo modelo de linguagem para a geração, o Gemini 3.8 Flash (identificador \texttt{gemini-3.8-flash}), que aceita texto e imagem e é da mesma família do gerador que apresentou melhor desempenho observado por \citeonline{wang2025}, o Gemini 2 Flash. Os dois tratamentos usam também o mesmo modelo de \textit{prompt}. O modelo ignora parâmetros de amostragem, como a temperatura, de modo que a configuração de raciocínio padrão é mantida e registrada, e a variação entre execuções é tratada como ameaça à validade interna (Seção~\ref{sec:validade}). O gerador não integra o comitê de juízes, o que evita que um juiz avalie texto gerado por ele mesmo. Dessa forma, a única diferença entre os tratamentos será o conteúdo do campo de contexto.
 
 O tratamento sem RAG equivale à configuração \textit{w/o RAG} de \citeonline{wang2025}, sem recuperação textual nem visual. O \textit{template} Urial é mantido, e o campo de contexto fica vazio, sem texto e sem imagens.
 
@@ -136,7 +151,7 @@ O tratamento aplicado é a variável independente, que se relaciona à estratég
 
 \subsubsection*{Variáveis dependentes}
 
-A variável dependente primária é a acurácia dos CA gerados em \textit{Gherkin}, medida pela cobertura dos objetivos atômicos do gabarito por um comitê de LLMs juízes, no paradigma LLM como juiz (Seção~\ref{sec:ref-avaliacao}). Para cada objetivo atômico ($T_i$) extraído do gabarito de uma história de usuário, cada juiz classifica a cobertura em total (\textit{Full Coverage}), parcial (\textit{Partial Coverage}) ou nenhuma (\textit{Not Covered}) \cite{wang2025}. A cobertura parcial indica que o objetivo é mencionado nos critérios gerados, mas não é coberto por completo \cite{wang2025}. Ela é um veredito de cada juiz e não se confunde com a discordância entre juízes, que é tratada pela regra de decisão a seguir. O objetivo conta como atendido ($Hit = 1$) quando todos os juízes indicam ao menos cobertura parcial, e como correto ($Correctness = 1$) quando todos indicam cobertura total \cite{wang2025}. Com base nessa classificação, são definidas duas métricas principais de acurácia, calculadas para cada história de usuário:
+A variável dependente primária é a acurácia dos CA gerados em \textit{Gherkin}. Ela é medida pela cobertura dos objetivos atômicos do gabarito por um comitê de LLMs juízes, no paradigma LLM como juiz (Seção~\ref{sec:ref-avaliacao}). Para cada objetivo atômico ($T_i$) extraído do gabarito de uma história de usuário, cada juiz classifica a cobertura em total (\textit{Full Coverage}), parcial (\textit{Partial Coverage}) ou nenhuma (\textit{Not Covered}) \cite{wang2025}. A cobertura parcial indica que o objetivo é mencionado nos critérios gerados, mas não é coberto por completo \cite{wang2025}. Ela é um veredito de cada juiz e não se confunde com a discordância entre juízes, que é tratada pela regra de decisão a seguir. O objetivo conta como atendido ($Hit = 1$) quando todos os juízes indicam ao menos cobertura parcial, e como correto ($Correctness = 1$) quando todos indicam cobertura total \cite{wang2025}. Com base nessa classificação, são definidas duas métricas principais de acurácia, calculadas para cada história de usuário:
 
 \begin{itemize} 
     \item \textbf{Taxa de Cobertura de Atendimento (Acc@Hit)}: percentual de objetivos atômicos da história de usuário que atingiram pelo menos cobertura parcial ($Hit = 1$); 
@@ -166,11 +181,7 @@ A Tabela~\ref{tab:exemplo-objetivos} ilustra a limpeza do cenário, a divisão e
 
 No exemplo, o cenário gerado cobre totalmente $T_1$. Em $T_2$, dois juízes indicam cobertura parcial, porque o cenário menciona a observação, mas não o fluxograma, e um indica nenhuma cobertura. Como a regra exige que todos indiquem ao menos cobertura parcial, $T_2$ não conta para o Acc@Hit. Se os três tivessem indicado cobertura parcial, $T_2$ contaria para o Acc@Hit, mas não para o Acc@Cor. Assim, a cobertura parcial é o veredito de cada juiz sobre um objetivo, e a discordância entre os juízes é resolvida pela regra de decisão.
 
-Com base nestas métricas, serão obtidas as seguintes estatísticas por tratamento: 
-\begin{itemize} 
-    \item \textbf{Média} e \textbf{mediana} das taxas de cobertura (Acc@Hit e Acc@Cor) para cada história de usuário; 
-    \item \textbf{Variância} e \textbf{desvio padrão} das distribuições da acurácia entre as histórias de usuário em cada tratamento. 
-\end{itemize}
+Para analisar o comportamento das distribuições das métricas de acurácia para cada tratamento, utilizaremos análise estatística descritiva, com medidas de tendência central e de dispersão.
 
 A similaridade semântica entre os critérios gerados e os critérios do gabarito será calculada como medida extra e apresentada de maneira descritiva, de acordo com a Seção~\ref{sec:analise-complementar}.
 
@@ -236,22 +247,21 @@ como as diferenças nas taxas obtidas com RAG (C) e sem RAG (S) e $\mu_d^{\mathr
     \]
 \end{itemize}
 
-Se a hipótese nula for rejeitada, o sinal da diferença média indicará qual dos tratamentos obteve maior cobertura. Quando a normalidade das diferenças for rejeitada e o teste de Wilcoxon for utilizado, a hipótese nula passa a ser que a distribuição das diferenças é simétrica em torno de zero, isto é, que sua mediana é zero, e o sinal da mediana das diferenças indica qual tratamento obteve maior cobertura.
+Os testes são bilaterais, pois a Questão Específica pergunta se existe diferença, e não em que sentido ela ocorre. Se uma hipótese nula for rejeitada, o sinal da diferença média indicará o sentido do efeito: como $d_j$ é a taxa com RAG menos a taxa sem RAG, uma diferença positiva indica maior cobertura com RAG, e uma diferença negativa, maior cobertura sem RAG. Quando a normalidade das diferenças for rejeitada e o teste de Wilcoxon de postos sinalizados for utilizado no lugar do teste $t$ pareado, a hipótese nula passa a ser que a distribuição das diferenças é simétrica em torno de zero, isto é, que sua mediana é zero, e a hipótese alternativa, que a distribuição não está centrada em zero. Nesse caso, o sinal da mediana das diferenças indica o sentido do efeito.
 
 
 \subsubsection*{Nível de Significância e Testes Estatísticos}
 
-O nível de significância é escolhido em $\alpha = 0{,}05$ (nível de confiança de 95\%), nível adotado nos testes apresentados por \citeonline[seção~11.3.3]{wohlin2024}, para as hipóteses. Como duas hipóteses são testadas sobre as mesmas histórias de usuário (Acc@Hit e Acc@Cor), e o nível de significância deve ser ajustado quando há múltiplas análises \cite[seção~9.8.1]{wohlin2024}, os valores-p serão ajustados pelo método de Holm \cite{holm1979}, de modo que a probabilidade de rejeitar ao menos uma hipótese nula verdadeira permaneça em $\alpha$. Sem esse ajuste, com dois testes a 5\%, a chance de ao menos um falso positivo (erro do Tipo I) chegaria a quase 10\% ($1 - 0{,}95^2 \approx 0{,}098$). No método de Holm, os dois valores-p são ordenados do menor para o maior. O menor é comparado com $\alpha/2$; se a hipótese correspondente for rejeitada, o maior é comparado com $\alpha$; se não for, nenhuma das duas é rejeitada. De forma equivalente, o menor valor-p é multiplicado por 2 e o maior é mantido, desde que não fique abaixo do primeiro ajustado, e os valores-p ajustados são comparados com $\alpha$. Se o valor-p (\textit{p-value}) ajustado, obtido a partir dos testes de hipótese, for menor que $\alpha$ ($p < 0{,}05$), então a hipótese nula que está associada será rejeitada.
-
+O nível de significância é escolhido em $\alpha = 0{,}05$ (nível de confiança de 95\%), nível adotado nos testes apresentados por \citeonline[seção~11.3.3]{wohlin2024}, para as hipóteses. Como duas hipóteses são testadas sobre as mesmas histórias de usuário (Acc@Hit e Acc@Cor), e o nível de significância deve ser ajustado quando há múltiplas análises \cite[seção~9.8.1]{wohlin2024}, os valores-p serão ajustados pelo método de Holm \cite{holm1979}, de modo que a probabilidade de rejeitar ao menos uma hipótese nula verdadeira permaneça em $\alpha$. Sem esse ajuste, com dois testes a 5\%, a chance de ao menos um falso positivo (erro do Tipo I) chegaria a quase 10\% se os testes fossem independentes ($1 - 0{,}95^2 \approx 0{,}098$). No método de Holm, os dois valores-p são ordenados do menor para o maior. O menor é comparado com $\alpha/2$; se a hipótese correspondente for rejeitada, o maior é comparado com $\alpha$; se não for, nenhuma das duas é rejeitada. De forma equivalente, o menor valor-p é multiplicado por 2 e o maior é mantido, desde que não fique abaixo do primeiro ajustado, e os valores-p ajustados são comparados com $\alpha$. Se o valor-p (\textit{p-value}) ajustado, obtido a partir dos testes de hipótese, for menor que $\alpha$ ($p_{\mathrm{ajustado}} < 0{,}05$), então a hipótese nula que está associada será rejeitada.
 
 
 \subsection{Desenho do experimento}
 
 Com base na tipologia de \citeonline[cap.~6, Def.~6.1]{wohlin2024}, o experimento descrito aqui se enquadra na categoria de \textbf{experimento orientado à tecnologia} (\textit{technology-oriented experiment}). Nesse tipo de experimento, os tratamentos são técnicos, como ferramentas, e são aplicados aos objetos sem que pessoas os executem. O intuito é comparar experimentalmente técnicas, ferramentas ou algoritmos aplicados a artefatos de \textit{software}. No caso deste trabalho, a técnica comparada é a geração de CA em formato \textit{Gherkin}, com e sem RAG, a partir de histórias de usuário.
 
-O desenho experimental escolhido é o \textbf{\textit{paired comparison design}} (desenho de comparação pareada) \cite[seção~9.5.3]{wohlin2024}. Essa abordagem é indicada para experimentos com um fator e dois tratamentos. No livro, cada sujeito aplica os dois tratamentos ao mesmo objeto; como aqui não há sujeitos humanos, o pareamento é feito pela história de usuário, o objeto que recebe os dois tratamentos. Cada unidade experimental (\textit{User Story}) recebe os dois tratamentos (sem RAG e com RAG), e a comparação é feita sobre a diferença entre as medidas pareadas. A ordem de aplicação dos tratamentos é escolhida aleatoriamente para cada história. Como as chamadas aos modelos são independentes e não há seres humanos que possam aprender com a primeira execução, a aleatorização não serve para controlar efeitos de aprendizado. Serve para evitar que um dos tratamentos seja executado sistematicamente antes do outro, por exemplo, caso haja mudanças de disponibilidade ou de versão dos serviços dos modelos durante a coleta.
+O desenho experimental escolhido é o \textbf{desenho de comparação pareada}  (\textit{paired comparison design})\cite[seção~9.5.3]{wohlin2024}. Essa abordagem é indicada para experimentos com um fator e dois tratamentos. No livro, cada sujeito aplica os dois tratamentos ao mesmo objeto; como aqui não há sujeitos humanos, o pareamento é feito pela história de usuário, o objeto que recebe os dois tratamentos. Cada unidade experimental (História de Usuário) recebe os dois tratamentos (sem RAG e com RAG), e a comparação é feita sobre a diferença entre as medidas pareadas. A ordem de aplicação dos tratamentos é escolhida aleatoriamente para cada história. Como as chamadas aos modelos são independentes e não há seres humanos que possam aprender com a primeira execução, a aleatorização não serve para controlar efeitos de aprendizado. Serve para evitar que um dos tratamentos seja executado sistematicamente antes do outro, por exemplo, caso haja mudanças de disponibilidade ou de versão dos serviços dos modelos durante a coleta.
 
-A Tabela~\ref{tab:pareado-exemplo} dá um exemplo de ordem aleatória de execução dos tratamentos sobre uma amostra de histórias de usuário.
+A Tabela~\ref{tab:pareado-exemplo} exemplifica a ordem aleatória de execução dos tratamentos sobre uma amostra de histórias de usuário.
 
 \begin{table}[H]
 \centering
@@ -285,9 +295,13 @@ Antes da comparação estatística entre os tratamentos (sem RAG e com RAG) ser 
 
 Testes paramétricos, como o teste $t$, pressupõem em geral que os dados sigam uma distribuição normal, enquanto os não paramétricos fazem pressupostos mais gerais e podem substituí-los \cite[seção~11.3.2]{wohlin2024}. No caso de rejeição da hipótese de normalidade ($p < 0{,}05$), o estudo seguirá a abordagem de testes não paramétricos para amostras pareadas, utilizando o \textbf{teste de postos sinalizados de Wilcoxon} (\textit{Wilcoxon signed-rank test}), com a medida do tamanho do efeito (\textit{effect size}) pelo coeficiente $r = z/\sqrt{N}$, em que $z$ é a estatística padronizada do teste e $N$ o número de observações \cite[p.~12]{fritz2012}. O tamanho do efeito é relatado porque uma diferença pode ser estatisticamente significativa e, ainda assim, pequena demais para ter importância prática \cite[seção~3.4.1]{wohlin2024}. No caso contrário, será empregado o \textbf{teste $t$ pareado}, com o $d$ de Cohen \cite[p.~7]{fritz2012}.
 
-\subsection{Teste de hipóteses}
 
-O estudo estatístico será efetuado a nível da história de usuário (\textit{case-level}), uma vez que a unidade experimental é a história de usuário sobre a qual foram feitas as hipóteses e sobre a qual ambos os tratamentos (sem RAG e com RAG) são realizados. Para cada história, as diferenças pareadas $d_j^{\mathrm{Hit}}$ e $d_j^{\mathrm{Cor}}$ serão calculadas. No caso em que não há rejeição da hipótese de normalidade destas diferenças, o \textbf{teste $t$ pareado} \cite[seção~11.3.8]{wohlin2024} será utilizado. Caso contrário, o \textbf{teste de postos sinalizados de Wilcoxon} (\textit{Wilcoxon signed-rank test}) \cite[seções~11.3.3 e 11.3.9]{wohlin2024} será utilizado. Ambos os testes são adequados para a comparação de duas medidas pareadas sobre as mesmas unidades experimentais.
+\subsection{Teste de hipóteses}
+\label{sec:teste-hipoteses}
+
+O estudo estatístico será efetuado no nível da história de usuário (\textit{case-level}), uma vez que a unidade experimental é a história de usuário, sobre a qual as hipóteses são formuladas e sobre a qual ambos os tratamentos (sem RAG e com RAG) são realizados. A normalidade das diferenças pareadas $d_j^{\mathrm{Hit}}$ e $d_j^{\mathrm{Cor}}$ será verificada separadamente para cada métrica. No caso em que não há rejeição da hipótese de normalidade, o \textbf{teste $t$ pareado} \cite[seção~11.3.8]{wohlin2024} será utilizado. Caso contrário, o \textbf{teste de postos sinalizados de Wilcoxon} (\textit{Wilcoxon signed-rank test}) \cite[seções~11.3.3 e 11.3.9]{wohlin2024} será utilizado. Ambos os testes são adequados para a comparação de duas medidas pareadas sobre as mesmas unidades experimentais. Como cada métrica segue o próprio caminho, o teste utilizado para Acc@Hit pode diferir do utilizado para Acc@Cor, e os valores-p das duas hipóteses serão ajustados pelo método de Holm, conforme descrito na subseção de nível de significância.
+
+Para cada teste será calculado o tamanho do efeito, a saber, o $d$ de Cohen para o teste $t$ pareado e o $r$ de Rosenthal para o teste de Wilcoxon, a fim de indicar se uma diferença estatisticamente significativa tem relevância prática. No teste de Wilcoxon, as histórias cuja diferença é igual a zero não entram no cálculo, e o número de histórias efetivamente consideradas será relatado junto ao resultado.
 
 As descobertas no nível do objetivo atômico (\textit{point-level}) serão relatadas de maneira descritiva, sendo a contagem de objetivos cobertos em cada tratamento. Não serão usadas para testar as hipóteses, pois objetivos atômicos derivados da mesma história não são observações independentes.
 
@@ -296,8 +310,10 @@ As descobertas no nível do objetivo atômico (\textit{point-level}) serão rela
 
 A experimentação possui como instrumentos de trabalho uma série de recursos em termos de \textit{software}, \textit{templates} de \textit{prompt}, gabarito de referência, \textit{scripts} de automação, artefatos, entre outros, para permitir a execução dos tratamentos e a coleta de dados de modo a tornar o estudo inteiramente reprodutível. A organização dos instrumentos segue a estrutura abaixo:
 
+
+
 \begin{itemize}
-    \item \textbf{Gabarito de Referência}: os CA em \textit{Gherkin} (\textit{ground truth}) das 31 histórias da amostra. No MeasureSoftGram, eles são transcritos dos cenários Dado-Quando-Então das \textit{issues}; no CAPJu, são os cenários de \citeonline{capju2026cenarios} depois da limpeza descrita na Seção~\ref{sec:contexto-exp}. Para a avaliação, os cenários do gabarito serão divididos em uma lista de objetivos de teste atômicos ($T_i$), mantendo a semântica condicional (Dado-Quando-Então);
+    \item \textbf{Gabarito de Referência}: os CA em \textit{Gherkin} (\textit{ground truth}) das \textcolor{red}{31 histórias} \todo[color=yellow, size=\tiny]{Depende da definição do N, se 50 ou 31.} da amostra. No MeasureSoftGram, eles são transcritos dos cenários Dado-Quando-Então das \textit{issues}; no CAPJu, são os cenários de \citeonline{capju2026cenarios} depois da limpeza descrita na Seção~\ref{sec:contexto-exp}. Para a avaliação, os cenários do gabarito serão divididos em uma lista de objetivos de teste atômicos ($T_i$), mantendo a semântica condicional (Dado-Quando-Então);
 
     \item \textbf{Entrada do gerador}: o título e a seção de descrição da \textit{issue} de cada história, no formato ``Como [papel], quero [ação], para que [benefício]''. A padronização mexe só na forma: marcadores, negrito, quebras de linha e os rótulos, que mudam de um projeto para outro (no CAPJu, por exemplo, ``Eu como / desejo poder / para que eu possa''). Nenhum conteúdo é acrescentado, retirado ou corrigido. Ela é feita antes da geração, do mesmo jeito para os dois tratamentos, e a história original fica guardada ao lado da padronizada no repositório de artefatos. O \textit{template} pede os CA no idioma do gabarito de cada projeto: português no MeasureSoftGram e inglês no CAPJu, cujos cenários foram escritos em inglês \cite{capju2026cenarios}. Assim, os juízes comparam textos no mesmo idioma, e as métricas lexicais da análise complementar (Seção~\ref{sec:analise-complementar}) não são prejudicadas por uma troca de idioma;
 
@@ -370,7 +386,29 @@ O método de utilização dos instrumentos é o plano de execução passo a pass
 \end{enumerate}
 
 
-\subsection{Validade do experimento}
+\subsection{Análise complementar}
+\label{sec:analise-complementar}
+
+Além da verificação das hipóteses primárias que dizem respeito à taxa de cobertura (Acc@Hit e Acc@Cor), será feito um estudo descritivo e exploratório, sem testes de hipóteses, com o objetivo de dar uma visão geral da estrutura dos critérios gerados e dos tipos de erros mais comuns em cada tratamento:
+
+\todo[inline, color=pink]{Retirei a seção de Métricas Estatísticas e Lexicais Secundárias. Não responde a nenhuma questão nem tem hipótese, além de trazer um trabalho adicional e desproporcional para o objetivo da pesquisa de vocês. Verifiquem se isso afeta alguma ponto da ameaça à validade e ajustem lá também, caso necessário.}
+
+\begin{enumerate}
+    \item \textbf{Similaridade Semântica Vetorial}: similaridade de cosseno entre os \textit{embeddings} dos critérios em \textit{Gherkin} gerados e os critérios do gabarito da história de usuário correspondente \cite{wang2025}. Os \textit{embeddings} serão gerados pelo modelo SBERT \texttt{paraphrase-multilingual-MiniLM-L12-v2} \cite{reimers2019}, variante multilíngue do SBERT usado por \citeonline{wang2025} no cálculo da similaridade semântica, escolhida porque os critérios do MeasureSoftGram estão em português e os do CAPJu, em inglês. Esta medida será apresentada descritivamente (média e mediana por tratamento), sem hipótese estatística associada, pois, em \citeonline{wang2025}, as medidas automáticas não bastaram para distinguir as configurações de geração;
+
+    \item \textbf{Análise Qualitativa de Modos de Falha e Alucinações}: Inspeção qualitativa dos CA gerados para uma amostra de histórias com Acc@Cor menor que 1 em pelo menos um tratamento. Entre essas histórias, serão sorteadas 20, 10 de cada projeto, e, para cada uma, serão lidos os CA gerados nos dois tratamentos, o que permite comparar as falhas com e sem RAG. A leitura abrange os CA inteiros, e não só os objetivos não cobertos, pois critérios inventados não correspondem a nenhum objetivo do gabarito. Os dois autores classificarão as falhas de forma independente, e as divergências serão resolvidas por consenso. As falhas serão agrupadas em três categorias principais, além de uma categoria ``outras'', descrita conforme os casos que surgirem:
+    \begin{itemize}
+        \item Alucinação de regras: inclusão de pré-condições ou asserções falsas não baseadas na história ou na documentação;
+        \item Omissão de fluxos de exceção: falta de critérios que cobrem caminhos negativos e restrições de interface;
+        \item Redundância e verbosidade: criação de critérios duplicados ou paráfrases de uma mesma condição.
+    \end{itemize}
+    O resultado será apresentado como a contagem de falhas por categoria e por tratamento, de forma descritiva e sem teste de hipótese.
+\end{enumerate}
+
+\todo[inline, color=pink]{Precisa explicar como comparar o conjunto de critérios gerados com o conjunto do gabarito.}
+
+
+\subsection{Ameaças à Validade do experimento}
 \label{sec:validade}
 
 Seguindo as diretrizes dos protocolos de Engenharia de \textit{Software} Experimental, o planejamento do experimento deve reconhecer ativamente as ameaças potenciais à validade dos resultados e estabelecer estratégias de mitigação para cada classe.
@@ -443,26 +481,3 @@ A validade de conclusão refere-se à relação estatística entre a variável i
     \item \textbf{Mitigação}: O desenho de comparação pareada é o principal atenuante, pois cada uma das 31 histórias de usuário é submetida aos dois tratamentos (sem RAG e com RAG), gerando 31 pares de comparação direta (62 execuções de geração no total) e eliminando a variabilidade intrínseca a cada história. A inferência é realizada ao nível da história, uma vez que os objetivos atômicos de uma mesma história não são observações independentes. Para testar a normalidade das diferenças pareadas, utiliza-se o \textbf{teste de Shapiro-Wilk} \cite[seção~11.4]{wohlin2024}. Se a normalidade for negada, utiliza-se o teste de Wilcoxon; caso contrário, o teste $t$ pareado, sob o nível de significância de $\alpha = 0{,}05$, com os valores-p das duas hipóteses ajustados pelo método de Holm para controlar o erro do Tipo I, acompanhados pelo cálculo do tamanho do efeito (\textit{effect size}, através do coeficiente $r$ para o teste de Wilcoxon e $d$ de Cohen para o teste $t$ pareado) para medir a importância prática das diferenças observadas.
 \end{itemize}
 
-\subsection{Análise complementar}
-\label{sec:analise-complementar}
-
-Além da verificação das hipóteses primárias que dizem respeito à taxa de cobertura (Acc@Hit e Acc@Cor), será feito um estudo descritivo e exploratório, sem testes de hipóteses, com o objetivo de dar uma visão geral da estrutura dos critérios gerados e dos tipos de erros mais comuns em cada tratamento:
-
-\begin{enumerate}
-    \item \textbf{Similaridade Semântica Vetorial}: similaridade de cosseno entre os \textit{embeddings} dos critérios em \textit{Gherkin} gerados e os critérios do gabarito da história de usuário correspondente \cite{wang2025}. Os \textit{embeddings} serão gerados pelo modelo SBERT \texttt{paraphrase-multilingual-MiniLM-L12-v2} \cite{reimers2019}, versão multilíngue do modelo usado por \citeonline{wang2025} na recuperação, escolhida porque os critérios do MeasureSoftGram estão em português e os do CAPJu, em inglês. Esta medida será apresentada descritivamente (média e mediana por tratamento), sem hipótese estatística associada, pois, em \citeonline{wang2025}, as medidas automáticas não bastaram para distinguir as configurações de geração;
-
-    \item \textbf{Métricas Estatísticas e Lexicais Secundárias}: Para avaliar a sobreposição sintática e a similaridade estrutural entre os critérios em \textit{Gherkin} gerados e o gabarito de referência, serão calculadas as seguintes métricas automáticas quantitativas \cite{wang2025}:
-    \begin{itemize}
-        \item \textbf{ROUGE (ROUGE-1, ROUGE-2 e ROUGE-L)}: para medir a sobreposição de unigramas, bigramas e da maior sequência comum de palavras (\textit{Longest Common Subsequence});
-        \item \textbf{BLEU}: para calcular a precisão de n-gramas com penalização por brevidade (\textit{brevity penalty});
-        \item \textbf{Distância de Levenshtein}: para medir o menor número de edições de caracteres necessárias para alinhar os cenários gerados ao gabarito.
-    \end{itemize}
-
-    \item \textbf{Análise Qualitativa de Modos de Falha e Alucinações}: Inspeção qualitativa dos CA gerados para uma amostra de histórias com Acc@Cor menor que 1 em pelo menos um tratamento. Entre essas histórias, serão sorteadas 20, 10 de cada projeto, e, para cada uma, serão lidos os CA gerados nos dois tratamentos, o que permite comparar as falhas com e sem RAG. A leitura abrange os CA inteiros, e não só os objetivos não cobertos, pois critérios inventados não correspondem a nenhum objetivo do gabarito. Os dois autores classificarão as falhas de forma independente, e as divergências serão resolvidas por consenso. As falhas serão agrupadas em três categorias principais, além de uma categoria ``outras'', descrita conforme os casos que surgirem:
-    \begin{itemize}
-        \item Alucinação de regras: inclusão de pré-condições ou asserções falsas não baseadas na história ou na documentação;
-        \item Omissão de fluxos de exceção: falta de critérios que cobrem caminhos negativos e restrições de interface;
-        \item Redundância e verbosidade: criação de critérios duplicados ou paráfrases de uma mesma condição.
-    \end{itemize}
-    O resultado será apresentado como a contagem de falhas por categoria e por tratamento, de forma descritiva e sem teste de hipótese.
-\end{enumerate}
